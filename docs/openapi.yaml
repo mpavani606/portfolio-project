@@ -8,8 +8,6 @@ info:
     tenant-scoped portfolio CMS, image uploads, and public portfolio endpoints.
     Unsafe requests require the double-submit CSRF header. B-5 adds tenant-scoped
     project milestones/releases and criteria-based badges with public verification routes.
-<<<<<<< HEAD
-=======
     Approved B-5 Option A keeps releases automatically ordered by releaseDate and version.
     B-6 adds tenant-scoped learning activities, milestones, skill review status, timezone-aware
     calendar responses, and a public learning DTO that omits private notes and linked identifiers.
@@ -19,7 +17,6 @@ info:
     passport views, URL-only QR output, and superadmin-only issuer verification.
     B-10 adds tenant-scoped recruiter profiles, transparent versioned readiness scoring,
     explicit career recommendations, and selected-item public recruiter views.
->>>>>>> 97570f04 (folio)
 servers:
   - url: http://localhost:3000
 tags:
@@ -1751,11 +1748,8 @@ paths:
     get:
       tags: [Owner]
       summary: List project releases newest-first
-<<<<<<< HEAD
       description: Ordered by releaseDate descending, then version descending.
-=======
       description: Automatically ordered by releaseDate descending, then version descending. Approved B-5 Option A; no manual release reorder endpoint is provided.
->>>>>>> 97570f04 (folio)
       security:
         - sessionCookie: []
       responses:
@@ -1974,10 +1968,7 @@ paths:
     get:
       tags: [Public Portfolio]
       summary: List public releases of a published project newest-first
-<<<<<<< HEAD
-=======
       description: Automatically ordered by releaseDate descending, then version descending, matching approved B-5 Option A. Project milestones remain manually reorderable.
->>>>>>> 97570f04 (folio)
       security: []
       responses:
         "200":
@@ -2916,8 +2907,6 @@ components:
         maximum: 100
         default: 20
   schemas:
-<<<<<<< HEAD
-=======
     CodingProfileInput:
       type: object
       required: [provider, username, profileUrl]
@@ -3040,7 +3029,6 @@ components:
       allOf:
         - $ref: "#/components/schemas/ContributionInput"
       description: Partial contribution input; provider-verified records permit visibility changes only.
->>>>>>> 97570f04 (folio)
     ProjectMilestoneFields:
       type: object
       properties:
@@ -3281,7 +3269,6 @@ components:
           const: true
         data:
           $ref: "#/components/schemas/PublicBadgeDto"
-<<<<<<< HEAD
     AssetUploadResponse:
       type: object
       required: [success, data]
@@ -3307,8 +3294,6 @@ components:
             height:
               type: integer
               minimum: 1
-=======
->>>>>>> 97570f04 (folio)
     HealthResponse:
       type: object
       required: [success, data]

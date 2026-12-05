@@ -39,8 +39,6 @@ export type {
   UserBadge,
   UserBadgeDocument,
 } from "./timeline-badges.js";
-<<<<<<< HEAD
-=======
 export {
   CodingProfileModel,
   ContributionRecordModel,
@@ -85,4 +83,3 @@ export {
   TestimonialModel,
   GuestbookEntryModel,
 } from "./content-cms.js";
->>>>>>> 97570f04 (folio)

@@ -9,14 +9,11 @@ import type {
   SkillDocument,
 } from "../../models/portfolio.js";
 import type {
-<<<<<<< HEAD
-=======
   CodingProfileDocument,
   ContributionRecordDocument,
 } from "../../models/coding-profiles.js";
 import { codingProfileStatsSchema } from "../../../../shared/coding-profiles.js";
 import type {
->>>>>>> 97570f04 (folio)
   BadgeDefinitionDocument,
   ProjectMilestoneDocument,
   ProjectReleaseDocument,
@@ -352,8 +349,6 @@ export function userBadgePublicDto(
     verificationStatus: badge.verificationStatus,
   };
 }
-<<<<<<< HEAD
-=======
 
 export function codingProfileOwnerDto(profile: CodingProfileDocument) {
   const parsedStats = codingProfileStatsSchema.safeParse(profile.publicStats);
@@ -420,4 +415,3 @@ export function contributionPublicDto(record: ContributionRecordDocument) {
     sourceVerified: record.sourceVerified,
   };
 }
->>>>>>> 97570f04 (folio)

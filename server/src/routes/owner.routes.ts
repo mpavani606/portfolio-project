@@ -27,15 +27,12 @@ const router = Router();
 router.use(requireAuth, requireVerified, requireTenant);
 router.use(ownerContentRouter);
 router.use(ownerTimelineBadgesRouter);
-<<<<<<< HEAD
-=======
 router.use(ownerCodingProfilesRouter);
 router.use(ownerLearningRouter);
 router.use(ownerContentCmsRouter);
 router.use(ownerPassportsRouter);
 router.use(ownerCareerRouter);
 router.use(ownerJobTrackerRouter);
->>>>>>> 97570f04 (folio)
 router.use("/uploads", ownerUploadRouter);
 
 router.get("/overview", async (request, response) => {
