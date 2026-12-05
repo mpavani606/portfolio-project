@@ -19,6 +19,7 @@ import publicRouter from "./routes/public.routes.js";
 import adminCredentialsRouter from "./routes/admin-credentials.routes.js";
 
 const app = express();
+export const OWNER_API_PREFIX = "/api/owner";
 
 app.disable("x-powered-by");
 app.use(requestId);
@@ -55,7 +56,7 @@ app.get("/api/ready", asyncHandler(async (_request, response, next) => {
 
 app.use("/api/auth", authRouter);
 app.use("/api/onboarding", onboardingRouter);
-app.use("/api/owner", ownerRouter);
+app.use(OWNER_API_PREFIX, ownerRouter);
 app.use("/api/public", publicRouter);
 app.use("/api/admin", adminCredentialsRouter);
 

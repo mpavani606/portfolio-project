@@ -108,7 +108,7 @@ function objectIdString(): string {
 }
 
 beforeAll(async () => {
-  await mongoose.connect(env.MONGODB_URI, { dbName: `qm-portfolio-content-test-${process.pid}-${randomUUID().replace(/-/g, "")}` });
+  await mongoose.connect(env.MONGODB_URI, { dbName: `qm-portfolio-content-test-${process.pid}-${randomUUID().replace(/-/g, "").slice(0, 20)}` });
   await Promise.all([
     UserModel.init(),
     TenantModel.init(),

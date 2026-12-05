@@ -4,6 +4,7 @@ import {
   codingProfileIdParamsSchema,
   codingProfileInputSchema,
   codingProfileUpdateSchema,
+  apiCodingProviders,
   contributionIdParamsSchema,
   contributionInputSchema,
   contributionUpdateSchema,
@@ -117,6 +118,15 @@ router.patch(
       throw new ApiError(404, "NOT_FOUND", "Coding profile not found");
     }
     const provider = input.provider ?? current.provider;
+    if (
+      input.publicStats !== undefined
+      && (apiCodingProviders as readonly string[]).includes(provider)
+      && Object.keys(input.publicStats).length > 0
+    ) {
+      throw new ApiError(400, "VALIDATION_ERROR", "Request validation failed", {
+        publicStats: ["Stats for this provider are fetched from its official API"],
+      });
+    }
     try {
       const profile = await CodingProfileModel.findOneAndUpdate(
         { _id: id, tenantId },

@@ -1,3 +1,4 @@
+
 import { randomUUID } from "node:crypto";
 import { mkdir, readFile, unlink, writeFile } from "node:fs/promises";
 import { resolve, sep } from "node:path";
@@ -47,7 +48,9 @@ class LocalAssetStorage implements AssetStorage {
   }
 
   async putFile(tenantId: string, body: Buffer, extension: "pdf", _mimeType: "application/pdf"): Promise<StoredAsset> {
+    void _mimeType;
     const key = `${tenantId}-${randomUUID()}.${extension}`;
+    assertSafeKey(key);
     await mkdir(this.root, { recursive: true });
     await writeFile(this.pathForFile(key, extension), body, { flag: "wx" });
     return {
@@ -126,6 +129,7 @@ class S3AssetStorage implements AssetStorage {
 
   async putFile(tenantId: string, body: Buffer, extension: "pdf", mimeType: "application/pdf"): Promise<StoredAsset> {
     const key = `${tenantId}-${randomUUID()}.${extension}`;
+    assertSafeKey(key);
     await this.client.send(new PutObjectCommand({
       Bucket: this.bucket,
       Key: key,

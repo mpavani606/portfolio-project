@@ -119,6 +119,39 @@ afterAll(async () => {
 });
 
 describe("coding profiles and integrations", () => {
+  it("rejects manual stats for API-backed providers and returns a conflict for duplicate profiles", async () => {
+    const owner = await createOwnerSession();
+    await ownerGet(owner, "/api/owner/coding-profiles").expect(200);
+    await request(app).get("/api/owner/coding-profiles").expect(401);
+
+    await ownerPost(owner, "/api/owner/coding-profiles", {
+      provider: "github",
+      username: "octocat",
+      profileUrl: "https://github.com/octocat",
+      publicStats: { followers: 42 },
+    }).expect(400);
+
+    await ownerPost(owner, "/api/owner/coding-profiles", {
+      provider: "other",
+      username: "developer",
+      profileUrl: "https://example.test/developer",
+    }).expect(201);
+    await ownerPost(owner, "/api/owner/coding-profiles", {
+      provider: "other",
+      username: "another-developer",
+      profileUrl: "https://example.test/another-developer",
+    }).expect(409);
+
+    const github = await ownerPost(owner, "/api/owner/coding-profiles", {
+      provider: "github",
+      username: "octocat",
+      profileUrl: "https://github.com/octocat",
+    }).expect(201);
+    await ownerPatch(owner, `/api/owner/coding-profiles/${github.body.data.id}`, {
+      publicStats: { followers: 42 },
+    }).expect(400);
+  });
+
   it("syncs GitHub through official endpoints and returns only whitelisted cached data", async () => {
     const owner = await createOwnerSession();
     await ProfileModel.create({

@@ -1748,7 +1748,6 @@ paths:
     get:
       tags: [Owner]
       summary: List project releases newest-first
-      description: Ordered by releaseDate descending, then version descending.
       description: Automatically ordered by releaseDate descending, then version descending. Approved B-5 Option A; no manual release reorder endpoint is provided.
       security:
         - sessionCookie: []
@@ -2654,6 +2653,351 @@ paths:
         "200": { $ref: "#/components/responses/PortfolioObject" }
         "404": { $ref: "#/components/responses/Error" }
         "429": { $ref: "#/components/responses/Error" }
+  /api/owner/job-applications:
+    get:
+      tags: [Owner Job Tracker]
+      summary: List private job applications
+      security: [{ sessionCookie: [] }]
+      parameters:
+        - in: query
+          name: status
+          schema: { type: string, enum: [saved, preparing, applied, screening, interviewing, assessment, offer, rejected, withdrawn] }
+        - in: query
+          name: priority
+          schema: { type: string, enum: [low, medium, high] }
+        - in: query
+          name: source
+          schema: { type: string, enum: [linkedin, company_site, referral, job_board, other] }
+        - in: query
+          name: q
+          schema: { type: string, maxLength: 120 }
+        - in: query
+          name: from
+          schema: { type: string, format: date-time }
+        - in: query
+          name: to
+          schema: { type: string, format: date-time }
+        - in: query
+          name: archived
+          schema: { type: string, enum: ["true", "false"], default: "false" }
+        - in: query
+          name: page
+          schema: { type: integer, minimum: 1, default: 1 }
+        - in: query
+          name: limit
+          schema: { type: integer, minimum: 1, maximum: 100, default: 25 }
+      responses:
+        "200": { $ref: "#/components/responses/PortfolioArray" }
+        "400": { $ref: "#/components/responses/Error" }
+        "401": { $ref: "#/components/responses/Error" }
+    post:
+      tags: [Owner Job Tracker]
+      summary: Create a private job application
+      description: Initial status may only be saved, preparing, applied, or withdrawn. appliedAt is required for applied.
+      security: [{ sessionCookie: [], csrfToken: [] }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/JobApplicationInput" }
+      responses:
+        "201": { $ref: "#/components/responses/PortfolioObject" }
+        "400": { $ref: "#/components/responses/Error" }
+        "401": { $ref: "#/components/responses/Error" }
+        "422": { $ref: "#/components/responses/Error" }
+  /api/owner/job-applications/export.csv:
+    get:
+      tags: [Owner Job Tracker]
+      summary: Export private job applications as formula-safe CSV
+      security: [{ sessionCookie: [] }]
+      parameters:
+        - in: query
+          name: includeNotes
+          schema: { type: string, enum: ["true", "false"], default: "false" }
+      responses:
+        "200":
+          description: CSV attachment; formula-leading cells are prefixed with an apostrophe.
+          headers:
+            Content-Disposition:
+              schema: { type: string }
+          content:
+            text/csv:
+              schema: { type: string }
+        "400": { $ref: "#/components/responses/Error" }
+        "401": { $ref: "#/components/responses/Error" }
+  /api/owner/job-applications/summary:
+    get:
+      tags: [Owner Job Tracker]
+      summary: Read private dashboard counts for applications, interviews, and offers
+      security: [{ sessionCookie: [] }]
+      responses:
+        "200": { $ref: "#/components/responses/PortfolioObject" }
+        "401": { $ref: "#/components/responses/Error" }
+  /api/owner/job-applications/upcoming:
+    get:
+      tags: [Owner Job Tracker]
+      summary: List upcoming private interviews and follow-ups
+      security: [{ sessionCookie: [] }]
+      parameters:
+        - in: query
+          name: page
+          schema: { type: integer, minimum: 1, default: 1 }
+        - in: query
+          name: limit
+          schema: { type: integer, minimum: 1, maximum: 100, default: 25 }
+      responses:
+        "200": { $ref: "#/components/responses/PortfolioObject" }
+        "400": { $ref: "#/components/responses/Error" }
+        "401": { $ref: "#/components/responses/Error" }
+  /api/owner/job-applications/{id}:
+    parameters:
+      - $ref: "#/components/parameters/ResourceId"
+    get:
+      tags: [Owner Job Tracker]
+      summary: Read one private job application
+      security: [{ sessionCookie: [] }]
+      responses:
+        "200": { $ref: "#/components/responses/PortfolioObject" }
+        "401": { $ref: "#/components/responses/Error" }
+        "404": { $ref: "#/components/responses/Error" }
+    patch:
+      tags: [Owner Job Tracker]
+      summary: Update private job application fields
+      security: [{ sessionCookie: [], csrfToken: [] }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/JobApplicationUpdate" }
+      responses:
+        "200": { $ref: "#/components/responses/PortfolioObject" }
+        "400": { $ref: "#/components/responses/Error" }
+        "401": { $ref: "#/components/responses/Error" }
+        "404": { $ref: "#/components/responses/Error" }
+    delete:
+      tags: [Owner Job Tracker]
+      summary: Delete an application and its private child records
+      security: [{ sessionCookie: [], csrfToken: [] }]
+      responses:
+        "204": { description: Application and its private child records deleted. }
+        "401": { $ref: "#/components/responses/Error" }
+        "404": { $ref: "#/components/responses/Error" }
+  /api/owner/job-applications/{id}/status:
+    parameters:
+      - $ref: "#/components/parameters/ResourceId"
+    patch:
+      tags: [Owner Job Tracker]
+      summary: Transition application status and append status history
+      description: Invalid transitions return 422 with allowed next statuses. rejected/withdrawn return to saved only via reopen.
+      security: [{ sessionCookie: [], csrfToken: [] }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/JobStatusUpdate" }
+      responses:
+        "200": { $ref: "#/components/responses/PortfolioObject" }
+        "400": { $ref: "#/components/responses/Error" }
+        "401": { $ref: "#/components/responses/Error" }
+        "404": { $ref: "#/components/responses/Error" }
+        "422": { $ref: "#/components/responses/Error" }
+  /api/owner/job-applications/{id}/status-history:
+    parameters:
+      - $ref: "#/components/parameters/ResourceId"
+    get:
+      tags: [Owner Job Tracker]
+      summary: Read private status change history
+      security: [{ sessionCookie: [] }]
+      responses:
+        "200": { $ref: "#/components/responses/PortfolioArray" }
+        "401": { $ref: "#/components/responses/Error" }
+        "404": { $ref: "#/components/responses/Error" }
+  /api/owner/job-applications/{id}/reopen:
+    parameters:
+      - $ref: "#/components/parameters/ResourceId"
+    post:
+      tags: [Owner Job Tracker]
+      summary: Reopen a rejected or withdrawn application as saved
+      security: [{ sessionCookie: [], csrfToken: [] }]
+      responses:
+        "200": { $ref: "#/components/responses/PortfolioObject" }
+        "401": { $ref: "#/components/responses/Error" }
+        "404": { $ref: "#/components/responses/Error" }
+        "422": { $ref: "#/components/responses/Error" }
+  /api/owner/job-applications/{id}/archive:
+    parameters:
+      - $ref: "#/components/parameters/ResourceId"
+    post:
+      tags: [Owner Job Tracker]
+      summary: Archive an application
+      security: [{ sessionCookie: [], csrfToken: [] }]
+      responses:
+        "200": { $ref: "#/components/responses/PortfolioObject" }
+        "401": { $ref: "#/components/responses/Error" }
+        "404": { $ref: "#/components/responses/Error" }
+  /api/owner/job-applications/{id}/interviews:
+    parameters:
+      - $ref: "#/components/parameters/ResourceId"
+    get:
+      tags: [Owner Job Tracker]
+      summary: List interviews for one private application
+      security: [{ sessionCookie: [] }]
+      responses:
+        "200": { $ref: "#/components/responses/PortfolioArray" }
+        "401": { $ref: "#/components/responses/Error" }
+        "404": { $ref: "#/components/responses/Error" }
+    post:
+      tags: [Owner Job Tracker]
+      summary: Add a private interview
+      description: scheduledAt is an offset-bearing instant; timezone must be a valid IANA timezone.
+      security: [{ sessionCookie: [], csrfToken: [] }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/InterviewInput" }
+      responses:
+        "201": { $ref: "#/components/responses/PortfolioObject" }
+        "400": { $ref: "#/components/responses/Error" }
+        "401": { $ref: "#/components/responses/Error" }
+        "404": { $ref: "#/components/responses/Error" }
+  /api/owner/job-applications/{id}/interviews/{recordId}:
+    parameters:
+      - $ref: "#/components/parameters/ResourceId"
+      - name: recordId
+        in: path
+        required: true
+        schema: { type: string, pattern: "^[a-fA-F0-9]{24}$" }
+    patch:
+      tags: [Owner Job Tracker]
+      summary: Update an interview
+      security: [{ sessionCookie: [], csrfToken: [] }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/InterviewUpdate" }
+      responses:
+        "200": { $ref: "#/components/responses/PortfolioObject" }
+        "400": { $ref: "#/components/responses/Error" }
+        "401": { $ref: "#/components/responses/Error" }
+        "404": { $ref: "#/components/responses/Error" }
+    delete:
+      tags: [Owner Job Tracker]
+      summary: Delete an interview
+      security: [{ sessionCookie: [], csrfToken: [] }]
+      responses:
+        "204": { description: Interview deleted. }
+        "401": { $ref: "#/components/responses/Error" }
+        "404": { $ref: "#/components/responses/Error" }
+  /api/owner/job-applications/{id}/offers:
+    parameters:
+      - $ref: "#/components/parameters/ResourceId"
+    get:
+      tags: [Owner Job Tracker]
+      summary: List private offers for one application
+      security: [{ sessionCookie: [] }]
+      responses:
+        "200": { $ref: "#/components/responses/PortfolioArray" }
+        "401": { $ref: "#/components/responses/Error" }
+        "404": { $ref: "#/components/responses/Error" }
+    post:
+      tags: [Owner Job Tracker]
+      summary: Add a private offer
+      security: [{ sessionCookie: [], csrfToken: [] }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/OfferInput" }
+      responses:
+        "201": { $ref: "#/components/responses/PortfolioObject" }
+        "400": { $ref: "#/components/responses/Error" }
+        "401": { $ref: "#/components/responses/Error" }
+        "404": { $ref: "#/components/responses/Error" }
+  /api/owner/job-applications/{id}/offers/{recordId}:
+    parameters:
+      - $ref: "#/components/parameters/ResourceId"
+      - name: recordId
+        in: path
+        required: true
+        schema: { type: string, pattern: "^[a-fA-F0-9]{24}$" }
+    patch:
+      tags: [Owner Job Tracker]
+      summary: Update a private offer
+      security: [{ sessionCookie: [], csrfToken: [] }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/OfferUpdate" }
+      responses:
+        "200": { $ref: "#/components/responses/PortfolioObject" }
+        "400": { $ref: "#/components/responses/Error" }
+        "401": { $ref: "#/components/responses/Error" }
+        "404": { $ref: "#/components/responses/Error" }
+    delete:
+      tags: [Owner Job Tracker]
+      summary: Delete an offer
+      security: [{ sessionCookie: [], csrfToken: [] }]
+      responses:
+        "204": { description: Offer deleted. }
+        "401": { $ref: "#/components/responses/Error" }
+        "404": { $ref: "#/components/responses/Error" }
+  /api/owner/job-applications/{id}/reminders:
+    parameters:
+      - $ref: "#/components/parameters/ResourceId"
+    get:
+      tags: [Owner Job Tracker]
+      summary: List private reminders for one application
+      security: [{ sessionCookie: [] }]
+      responses:
+        "200": { $ref: "#/components/responses/PortfolioArray" }
+        "401": { $ref: "#/components/responses/Error" }
+        "404": { $ref: "#/components/responses/Error" }
+    post:
+      tags: [Owner Job Tracker]
+      summary: Create a private reminder
+      security: [{ sessionCookie: [], csrfToken: [] }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/ReminderInput" }
+      responses:
+        "201": { $ref: "#/components/responses/PortfolioObject" }
+        "400": { $ref: "#/components/responses/Error" }
+        "401": { $ref: "#/components/responses/Error" }
+        "404": { $ref: "#/components/responses/Error" }
+  /api/owner/job-applications/{id}/reminders/{recordId}:
+    parameters:
+      - $ref: "#/components/parameters/ResourceId"
+      - name: recordId
+        in: path
+        required: true
+        schema: { type: string, pattern: "^[a-fA-F0-9]{24}$" }
+    patch:
+      tags: [Owner Job Tracker]
+      summary: Update a private reminder
+      security: [{ sessionCookie: [], csrfToken: [] }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/ReminderUpdate" }
+      responses:
+        "200": { $ref: "#/components/responses/PortfolioObject" }
+        "400": { $ref: "#/components/responses/Error" }
+        "401": { $ref: "#/components/responses/Error" }
+        "404": { $ref: "#/components/responses/Error" }
+    delete:
+      tags: [Owner Job Tracker]
+      summary: Delete a private reminder
+      security: [{ sessionCookie: [], csrfToken: [] }]
+      responses:
+        "204": { description: Reminder deleted. }
+        "401": { $ref: "#/components/responses/Error" }
+        "404": { $ref: "#/components/responses/Error" }
 components:
   securitySchemes:
     sessionCookie:
@@ -4804,3 +5148,139 @@ components:
       properties:
         status: { type: string, enum: [dismissed, snoozed, completed] }
         snoozedUntil: { type: string, format: date-time, description: Required as a future date when status is snoozed. }
+    JobApplicationInput:
+      type: object
+      required: [company, roleTitle, source]
+      additionalProperties: false
+      properties:
+        company: { type: string, minLength: 1, maxLength: 160 }
+        roleTitle: { type: string, minLength: 1, maxLength: 160 }
+        jobUrl: { type: string, format: uri, maxLength: 2048 }
+        source: { type: string, enum: [linkedin, company_site, referral, job_board, other] }
+        location: { type: string, maxLength: 160 }
+        workMode: { type: string, enum: [remote, hybrid, onsite] }
+        appliedAt: { type: string, format: date-time }
+        status: { type: string, enum: [saved, preparing, applied, withdrawn], default: saved }
+        priority: { type: string, enum: [low, medium, high], default: medium }
+        contactName: { type: string, maxLength: 160 }
+        contactEmail: { type: string, format: email, maxLength: 254 }
+        followUpAt: { type: string, format: date-time }
+        privateNotes: { type: string, maxLength: 10000 }
+    JobApplicationUpdate:
+      type: object
+      minProperties: 1
+      additionalProperties: false
+      properties:
+        company: { type: string, minLength: 1, maxLength: 160 }
+        roleTitle: { type: string, minLength: 1, maxLength: 160 }
+        jobUrl: { type: string, format: uri, maxLength: 2048 }
+        source: { type: string, enum: [linkedin, company_site, referral, job_board, other] }
+        location: { type: string, maxLength: 160 }
+        workMode: { type: string, enum: [remote, hybrid, onsite] }
+        appliedAt: { type: string, format: date-time }
+        priority: { type: string, enum: [low, medium, high] }
+        contactName: { type: string, maxLength: 160 }
+        contactEmail: { type: string, format: email, maxLength: 254 }
+        followUpAt: { type: string, format: date-time }
+        privateNotes: { type: string, maxLength: 10000 }
+    JobStatusUpdate:
+      type: object
+      required: [status]
+      additionalProperties: false
+      properties:
+        status: { type: string, enum: [saved, preparing, applied, screening, interviewing, assessment, offer, rejected, withdrawn] }
+        appliedAt: { type: string, format: date-time, description: Required when transitioning to applied. }
+    InterviewInput:
+      type: object
+      required: [round, format, scheduledAt, timezone]
+      additionalProperties: false
+      properties:
+        round: { type: string, minLength: 1, maxLength: 120 }
+        format: { type: string, enum: [phone, video, onsite, assessment, other] }
+        scheduledAt: { type: string, format: date-time }
+        timezone: { type: string, example: America/New_York }
+        interviewer: { type: string, maxLength: 160 }
+        preparation:
+          type: array
+          maxItems: 30
+          items:
+            type: object
+            required: [text, done]
+            additionalProperties: false
+            properties:
+              text: { type: string, minLength: 1, maxLength: 500 }
+              done: { type: boolean }
+        privateNotes: { type: string, maxLength: 10000 }
+        outcome: { type: string, enum: [pending, passed, failed, cancelled], default: pending }
+        followUpAt: { type: string, format: date-time }
+    InterviewUpdate:
+      type: object
+      minProperties: 1
+      additionalProperties: false
+      properties:
+        round: { type: string, minLength: 1, maxLength: 120 }
+        format: { type: string, enum: [phone, video, onsite, assessment, other] }
+        scheduledAt: { type: string, format: date-time }
+        timezone: { type: string, example: America/New_York }
+        interviewer: { type: string, maxLength: 160 }
+        preparation:
+          type: array
+          maxItems: 30
+          items:
+            type: object
+            required: [text, done]
+            additionalProperties: false
+            properties:
+              text: { type: string, minLength: 1, maxLength: 500 }
+              done: { type: boolean }
+        privateNotes: { type: string, maxLength: 10000 }
+        outcome: { type: string, enum: [pending, passed, failed, cancelled] }
+        followUpAt: { type: string, format: date-time }
+    OfferInput:
+      type: object
+      required: [offerDate]
+      additionalProperties: false
+      properties:
+        offerDate: { type: string, format: date-time }
+        deadline: { type: string, format: date-time }
+        privateCompensation:
+          type: object
+          additionalProperties: false
+          properties:
+            amount: { type: number, minimum: 0 }
+            currency: { type: string, minLength: 3, maxLength: 3 }
+            notes: { type: string, maxLength: 2000 }
+        decision: { type: string, enum: [pending, negotiating, accepted, declined], default: pending }
+        notes: { type: string, maxLength: 10000 }
+    OfferUpdate:
+      type: object
+      minProperties: 1
+      additionalProperties: false
+      properties:
+        offerDate: { type: string, format: date-time }
+        deadline: { type: string, format: date-time }
+        privateCompensation:
+          type: object
+          additionalProperties: false
+          properties:
+            amount: { type: number, minimum: 0 }
+            currency: { type: string, minLength: 3, maxLength: 3 }
+            notes: { type: string, maxLength: 2000 }
+        decision: { type: string, enum: [pending, negotiating, accepted, declined] }
+        notes: { type: string, maxLength: 10000 }
+    ReminderInput:
+      type: object
+      required: [kind, remindAt, dedupeKey]
+      additionalProperties: false
+      properties:
+        kind: { type: string, enum: [follow_up, interview, offer_deadline] }
+        remindAt: { type: string, format: date-time }
+        dedupeKey: { type: string, minLength: 1, maxLength: 180 }
+    ReminderUpdate:
+      type: object
+      minProperties: 1
+      additionalProperties: false
+      properties:
+        kind: { type: string, enum: [follow_up, interview, offer_deadline] }
+        remindAt: { type: string, format: date-time }
+        dedupeKey: { type: string, minLength: 1, maxLength: 180 }

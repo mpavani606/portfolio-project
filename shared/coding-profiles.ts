@@ -10,6 +10,7 @@ export const codingProviders = [
   "codeforces",
   "other",
 ] as const;
+export const apiCodingProviders = ["github", "gitlab", "codeforces"] as const;
 export const contributionTypes = ["pr", "issue", "merged", "review", "release", "other"] as const;
 export const visibilitySchema = z.enum(["public", "private"]);
 
@@ -52,12 +53,33 @@ const codingProfileFields = {
   publicStats: codingProfileStatsSchema.default({}),
   visibility: visibilitySchema.default("public"),
 };
-export const codingProfileInputSchema = z.object(codingProfileFields);
+function rejectManualStatsForApiProviders(
+  value: { provider?: (typeof codingProviders)[number]; publicStats?: z.infer<typeof codingProfileStatsSchema> },
+  context: z.RefinementCtx,
+): void {
+  if (
+    value.provider
+    && (apiCodingProviders as readonly string[]).includes(value.provider)
+    && value.publicStats !== undefined
+    && Object.keys(value.publicStats).length > 0
+  ) {
+    context.addIssue({
+      code: "custom",
+      path: ["publicStats"],
+      message: "Stats for this provider are fetched from its official API",
+    });
+  }
+}
+
+export const codingProfileInputSchema = z.object(codingProfileFields)
+  .superRefine(rejectManualStatsForApiProviders);
 export const codingProfileUpdateSchema = z.object({
   ...codingProfileFields,
   publicStats: codingProfileStatsSchema,
   visibility: visibilitySchema,
-}).partial().refine((value) => Object.keys(value).length > 0, "Provide at least one field");
+}).partial()
+  .refine((value) => Object.keys(value).length > 0, "Provide at least one field")
+  .superRefine(rejectManualStatsForApiProviders);
 
 const contributionFields = {
   provider: z.enum(codingProviders),

@@ -3,15 +3,30 @@
 import { Router } from "express";
 import { Types } from "mongoose";
 import type { ZodType } from "zod";
-import { jobCreateSchema, jobIdParamsSchema, jobQuerySchema, jobStatusSchema, jobUpdateSchema, interviewCreateSchema, offerCreateSchema, reminderCreateSchema, trackerExportQuerySchema, trackerPagingSchema, trackerRecordIdParamsSchema, trackerRecordUpdateSchema } from "../../../shared/job-tracker.js";
+import {
+  interviewCreateSchema,
+  interviewUpdateSchema,
+  jobCreateSchema,
+  jobIdParamsSchema,
+  jobQuerySchema,
+  jobStatusSchema,
+  jobStatusTransitions,
+  jobUpdateSchema,
+  offerCreateSchema,
+  offerUpdateSchema,
+  reminderCreateSchema,
+  reminderUpdateSchema,
+  trackerExportQuerySchema,
+  trackerPagingSchema,
+  trackerRecordIdParamsSchema,
+} from "../../../shared/job-tracker.js";
 import { getValidated, validate } from "../middleware/validate.js";
-import { ApplicationStatusEventModel, InterviewModel, JobApplicationModel, OfferModel, ReminderModel, type JobApplicationStatus } from "../models/job-tracker.js";
+import { ApplicationStatusEventModel, InterviewModel, JobApplicationModel, OfferModel, ReminderModel } from "../models/job-tracker.js";
 import { ApiError } from "../utils/api-error.js";
 import { getTenantId } from "../utils/request-context.js";
 import { ok } from "../utils/response.js";
 
 const router = Router();
-const transitions: Record<JobApplicationStatus, JobApplicationStatus[]> = { saved: ["preparing", "applied", "withdrawn"], preparing: ["applied", "withdrawn"], applied: ["screening", "interviewing", "assessment", "rejected", "withdrawn"], screening: ["interviewing", "assessment", "rejected", "withdrawn"], interviewing: ["assessment", "offer", "rejected", "withdrawn"], assessment: ["interviewing", "offer", "rejected", "withdrawn"], offer: ["rejected", "withdrawn"], rejected: [], withdrawn: [] };
 const iso = (value?: Date) => value?.toISOString() ?? null;
 const jobDto = (d: any) => ({ id: d._id.toString(), company: d.company, roleTitle: d.roleTitle, jobUrl: d.jobUrl ?? null, source: d.source, location: d.location ?? null, workMode: d.workMode ?? null, appliedAt: iso(d.appliedAt), status: d.status, priority: d.priority, contactName: d.contactName ?? null, contactEmail: d.contactEmail ?? null, followUpAt: iso(d.followUpAt), privateNotes: d.privateNotes ?? null, archivedAt: iso(d.archivedAt), createdAt: iso(d.createdAt), updatedAt: iso(d.updatedAt) });
 const recordDto = (d: any) => { const v = d.toObject(); delete v.tenantId; delete v.__v; return { ...v, id: d._id.toString(), _id: undefined, applicationId: d.applicationId.toString(), createdAt: iso(d.createdAt), updatedAt: iso(d.updatedAt), scheduledAt: iso(d.scheduledAt), offerDate: iso(d.offerDate), deadline: iso(d.deadline), followUpAt: iso(d.followUpAt), remindAt: iso(d.remindAt) }; };
@@ -50,6 +65,16 @@ router.get("/job-applications", validate(jobQuerySchema, "query"), async (req, r
 });
 router.post("/job-applications", validate(jobCreateSchema), async (req, res) => {
   const tenantId = getTenantId(req); const input = getValidated<ReturnType<typeof jobCreateSchema.parse>>(res, "body");
+  if (
+    input.status !== "saved"
+    && !jobStatusTransitions.saved.some((status) => status === input.status)
+  ) {
+    throw new ApiError(
+      422,
+      "VALIDATION_ERROR",
+      `Invalid initial status. Allowed: saved, ${jobStatusTransitions.saved.join(", ")}`,
+    );
+  }
   if (input.status === "applied" && !input.appliedAt) throw new ApiError(422, "VALIDATION_ERROR", "appliedAt is required when status is applied", { appliedAt: ["Required"] });
   const app = await JobApplicationModel.create({ ...input, tenantId, ...(input.appliedAt ? { appliedAt: new Date(input.appliedAt) } : {}) });
   if (app.status !== "saved") await ApplicationStatusEventModel.create({ tenantId, applicationId: app._id, from: "saved", to: app.status, at: new Date() });
@@ -58,8 +83,13 @@ router.post("/job-applications", validate(jobCreateSchema), async (req, res) => 
 router.get("/job-applications/:id/status-history", validate(jobIdParamsSchema, "params"), async (req, res) => { const tenantId = getTenantId(req); const { id } = getValidated<{ id: string }>(res, "params"); await getApp(tenantId, id); const events = await ApplicationStatusEventModel.find({ tenantId, applicationId: id }).sort({ at: 1 }); ok(res, events.map((e) => ({ id: e._id.toString(), from: e.from, to: e.to, at: iso(e.at) }))); });
 router.patch("/job-applications/:id/status", validate(jobIdParamsSchema, "params"), validate(jobStatusSchema), async (req, res) => {
   const tenantId = getTenantId(req); const { id } = getValidated<{ id: string }>(res, "params"); const input = getValidated<ReturnType<typeof jobStatusSchema.parse>>(res, "body"); const app = await getApp(tenantId, id);
-  if (app.status === "rejected" || app.status === "withdrawn") throw new ApiError(422, "VALIDATION_ERROR", `Reopen this application before changing its status. Allowed: saved (explicit reopen action)`);
-  if (!transitions[app.status].includes(input.status)) throw new ApiError(422, "VALIDATION_ERROR", `Invalid transition from ${app.status}. Allowed: ${transitions[app.status].join(", ") || "none"}`);
+  const allowed = jobStatusTransitions[app.status];
+  if (!allowed.some((status) => status === input.status)) {
+    const allowedMessage = app.status === "rejected" || app.status === "withdrawn"
+      ? "saved (explicit reopen action)"
+      : allowed.join(", ") || "none";
+    throw new ApiError(422, "VALIDATION_ERROR", `Invalid transition from ${app.status}. Allowed: ${allowedMessage}`);
+  }
   if (input.status === "applied" && !app.appliedAt && !input.appliedAt) throw new ApiError(422, "VALIDATION_ERROR", "appliedAt is required when moving to applied", { appliedAt: ["Required"] });
   const from = app.status; app.status = input.status; if (input.appliedAt) app.appliedAt = new Date(input.appliedAt); await app.save(); await ApplicationStatusEventModel.create({ tenantId, applicationId: app._id, from, to: app.status, at: new Date() }); ok(res, jobDto(app));
 });
@@ -69,13 +99,17 @@ router.delete("/job-applications/:id", validate(jobIdParamsSchema, "params"), as
 router.post("/job-applications/:id/archive", validate(jobIdParamsSchema, "params"), async (req, res) => { const tenantId = getTenantId(req); const { id } = getValidated<{ id: string }>(res, "params"); const app = await JobApplicationModel.findOneAndUpdate({ _id: id, tenantId }, { $set: { archivedAt: new Date() } }, { new: true }); if (!app) throw new ApiError(404, "NOT_FOUND", "Job application not found"); ok(res, jobDto(app)); });
 
 type ChildKind = "interviews" | "offers" | "reminders";
-const children = { interviews: { model: InterviewModel, schema: interviewCreateSchema }, offers: { model: OfferModel, schema: offerCreateSchema }, reminders: { model: ReminderModel, schema: reminderCreateSchema } } as const;
+const children = {
+  interviews: { model: InterviewModel, schema: interviewCreateSchema, updateSchema: interviewUpdateSchema },
+  offers: { model: OfferModel, schema: offerCreateSchema, updateSchema: offerUpdateSchema },
+  reminders: { model: ReminderModel, schema: reminderCreateSchema, updateSchema: reminderUpdateSchema },
+} as const;
 for (const kind of Object.keys(children) as ChildKind[]) {
-  const { model, schema } = children[kind];
+  const { model, schema, updateSchema } = children[kind];
   const ChildModel: any = model;
   router.get(`/job-applications/:id/${kind}`, validate(jobIdParamsSchema, "params"), validate(trackerPagingSchema, "query"), async (req, res) => { const tenantId = getTenantId(req); const { id } = getValidated<{ id: string }>(res, "params"); const { page, limit } = getValidated<{ page: number; limit: number }>(res, "query"); await getApp(tenantId, id); const [items, total] = await Promise.all([ChildModel.find({ tenantId, applicationId: id }).sort({ createdAt: -1 }).skip((page - 1) * limit).limit(limit), ChildModel.countDocuments({ tenantId, applicationId: id })]); ok(res, { items: items.map(recordDto), total, page, limit }); });
   router.post(`/job-applications/:id/${kind}`, validate(jobIdParamsSchema, "params"), validate(schema as ZodType<any>), async (req, res) => { const tenantId = getTenantId(req); const { id } = getValidated<{ id: string }>(res, "params"); await getApp(tenantId, id); const input = getValidated<Record<string, unknown>>(res, "body"); const item = await ChildModel.create({ ...input, tenantId, applicationId: id, ...(input.scheduledAt ? { scheduledAt: new Date(String(input.scheduledAt)) } : {}), ...(input.offerDate ? { offerDate: new Date(String(input.offerDate)) } : {}), ...(input.deadline ? { deadline: new Date(String(input.deadline)) } : {}), ...(input.followUpAt ? { followUpAt: new Date(String(input.followUpAt)) } : {}), ...(input.remindAt ? { remindAt: new Date(String(input.remindAt)) } : {}) }); res.status(201); ok(res, recordDto(item)); });
-  router.patch(`/job-applications/:id/${kind}/:recordId`, validate(trackerRecordIdParamsSchema, "params"), validate(trackerRecordUpdateSchema), async (req, res) => { const tenantId = getTenantId(req); const { id, recordId } = getValidated<{ id: string; recordId: string }>(res, "params"); await getApp(tenantId, id); const input = getValidated<Record<string, unknown>>(res, "body"); const item = await ChildModel.findOneAndUpdate({ _id: recordId, tenantId, applicationId: id }, { $set: input }, { new: true, runValidators: true }); if (!item) throw new ApiError(404, "NOT_FOUND", `${kind.slice(0, -1)} not found`); ok(res, recordDto(item)); });
+  router.patch(`/job-applications/:id/${kind}/:recordId`, validate(trackerRecordIdParamsSchema, "params"), validate(updateSchema as ZodType<any>), async (req, res) => { const tenantId = getTenantId(req); const { id, recordId } = getValidated<{ id: string; recordId: string }>(res, "params"); await getApp(tenantId, id); const input = getValidated<Record<string, unknown>>(res, "body"); const item = await ChildModel.findOneAndUpdate({ _id: recordId, tenantId, applicationId: id }, { $set: input }, { new: true, runValidators: true }); if (!item) throw new ApiError(404, "NOT_FOUND", `${kind.slice(0, -1)} not found`); ok(res, recordDto(item)); });
   router.delete(`/job-applications/:id/${kind}/:recordId`, validate(trackerRecordIdParamsSchema, "params"), async (req, res) => { const tenantId = getTenantId(req); const { id, recordId } = getValidated<{ id: string; recordId: string }>(res, "params"); await getApp(tenantId, id); const item = await ChildModel.findOneAndDelete({ _id: recordId, tenantId, applicationId: id }); if (!item) throw new ApiError(404, "NOT_FOUND", `${kind.slice(0, -1)} not found`); res.status(204).end(); });
 }
 export default router;
