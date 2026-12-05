@@ -13,6 +13,12 @@ import {
 import ownerContentRouter from "./owner-content.routes.js";
 import ownerTimelineBadgesRouter from "./owner-timeline-badges.routes.js";
 import ownerUploadRouter from "./owner-upload.routes.js";
+import ownerCodingProfilesRouter from "./owner-coding-profiles.routes.js";
+import ownerLearningRouter from "./owner-learning.routes.js";
+import ownerContentCmsRouter from "./owner-content-cms.routes.js";
+import ownerPassportsRouter from "./owner-passports.routes.js";
+import ownerCareerRouter from "./owner-career.routes.js";
+import ownerJobTrackerRouter from "./owner-job-tracker.routes.js";
 import { getTenantId } from "../utils/request-context.js";
 import { ok } from "../utils/response.js";
 
@@ -21,6 +27,15 @@ const router = Router();
 router.use(requireAuth, requireVerified, requireTenant);
 router.use(ownerContentRouter);
 router.use(ownerTimelineBadgesRouter);
+<<<<<<< HEAD
+=======
+router.use(ownerCodingProfilesRouter);
+router.use(ownerLearningRouter);
+router.use(ownerContentCmsRouter);
+router.use(ownerPassportsRouter);
+router.use(ownerCareerRouter);
+router.use(ownerJobTrackerRouter);
+>>>>>>> 97570f04 (folio)
 router.use("/uploads", ownerUploadRouter);
 
 router.get("/overview", async (request, response) => {

@@ -8,3 +8,4 @@ process.env.CLIENT_ORIGIN = "http://localhost:5173";
 process.env.SESSION_SECRET = "test-session-secret-with-more-than-32-characters";
 process.env.ASSET_STORAGE_PROVIDER = "local";
 process.env.UPLOAD_DIR = join(tmpdir(), `qm-portfolio-test-uploads-${process.pid}`);
+delete process.env.GITHUB_TOKEN;

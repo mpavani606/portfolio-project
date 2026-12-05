@@ -1,0 +1,26 @@
+warning: in the working copy of '.env.example', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'README.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'docs/IMPLEMENTATION_STATUS.md', LF will be replaced by CRLF the next time Git touches it
+ .env.example                                       |    5 [32m+[m
+ README.md                                          |   18 [32m+[m
+ docs/API_CONTRACT.md                               |   79 [32m+[m[31m-[m
+ docs/ARCHITECTURE_BACKEND.md                       |  187 [32m++[m[31m-[m
+ docs/IMPLEMENTATION_STATUS.md                      |  118 [32m+[m[31m-[m
+ docs/openapi.yaml                                  | 1748 [32m+++++++++++++++++++[m[31m-[m
+ package-lock.json                                  |   10 [32m+[m
+ package.json                                       |    2 [32m+[m
+ server/src/config/env.ts                           |    1 [32m+[m
+ server/src/models/index.ts                         |   53 [32m+[m
+ server/src/models/portfolio.ts                     |    6 [32m+[m
+ server/src/modules/assets/storage.ts               |   36 [32m+[m[31m-[m
+ server/src/modules/portfolio/owner-resource.ts     |   13 [32m+[m
+ server/src/modules/portfolio/serializers.ts        |  195 [32m+++[m
+ server/src/routes/owner-content.routes.ts          |   68 [32m+[m[31m-[m
+ server/src/routes/owner.routes.ts                  |    8 [32m+[m
+ server/src/routes/public.routes.ts                 |  153 [32m+[m[31m-[m
+ server/src/server.ts                               |    8 [32m+[m
+ server/src/tests/helpers/tenant-model-isolation.ts |    7 [32m+[m[31m-[m
+ server/src/tests/setup.ts                          |    1 [32m+[m
+ shared/portfolio.ts                                |   11 [32m+[m[31m-[m
+ vitest.config.ts                                   |    1 [32m+[m
+ 22 files changed, 2563 insertions(+), 165 deletions(-)

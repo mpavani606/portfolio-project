@@ -8,6 +8,18 @@ info:
     tenant-scoped portfolio CMS, image uploads, and public portfolio endpoints.
     Unsafe requests require the double-submit CSRF header. B-5 adds tenant-scoped
     project milestones/releases and criteria-based badges with public verification routes.
+<<<<<<< HEAD
+=======
+    Approved B-5 Option A keeps releases automatically ordered by releaseDate and version.
+    B-6 adds tenant-scoped learning activities, milestones, skill review status, timezone-aware
+    calendar responses, and a public learning DTO that omits private notes and linked identifiers.
+    B-7 adds tenant-scoped coding profiles, contribution records, and cached server-side
+    integration sync for GitHub, GitLab, and Codeforces. Provider credentials never reach clients.
+    B-9 adds tenant-scoped developer passports and credentials, section-filtered public
+    passport views, URL-only QR output, and superadmin-only issuer verification.
+    B-10 adds tenant-scoped recruiter profiles, transparent versioned readiness scoring,
+    explicit career recommendations, and selected-item public recruiter views.
+>>>>>>> 97570f04 (folio)
 servers:
   - url: http://localhost:3000
 tags:
@@ -15,8 +27,16 @@ tags:
   - name: Authentication
   - name: Onboarding
   - name: Owner
+  - name: Owner Learning
+  - name: Owner Content CMS
+  - name: Public Content CMS
   - name: Public Portfolio
+  - name: Public Learning
   - name: Uploads
+  - name: Coding Integrations
+  - name: Owner Passport
+  - name: Public Passport
+  - name: Admin Credential Verification
 paths:
   /api/health:
     get:
@@ -565,6 +585,815 @@ paths:
           $ref: "#/components/responses/Error"
         "429":
           $ref: "#/components/responses/Error"
+  /api/owner/learning-activities:
+    get:
+      tags: [Owner Learning]
+      summary: List tenant-scoped learning activities
+      security:
+        - sessionCookie: []
+      parameters:
+        - name: from
+          in: query
+          description: Inclusive ISO 8601 instant with UTC offset.
+          schema:
+            type: string
+            format: date-time
+        - name: to
+          in: query
+          description: Exclusive ISO 8601 instant with UTC offset.
+          schema:
+            type: string
+            format: date-time
+        - name: type
+          in: query
+          schema:
+            type: string
+            enum: [study, course, practice, project, reading, other]
+        - name: completed
+          in: query
+          schema:
+            type: boolean
+      responses:
+        "200":
+          $ref: "#/components/responses/PortfolioArray"
+        "400":
+          $ref: "#/components/responses/Error"
+        "401":
+          $ref: "#/components/responses/Error"
+    post:
+      tags: [Owner Learning]
+      summary: Create a learning activity
+      security:
+        - sessionCookie: []
+          csrfToken: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/LearningActivityInput"
+      responses:
+        "201":
+          $ref: "#/components/responses/PortfolioObject"
+        "400":
+          $ref: "#/components/responses/Error"
+        "401":
+          $ref: "#/components/responses/Error"
+        "429":
+          $ref: "#/components/responses/Error"
+  /api/owner/learning-activities/{id}:
+    parameters:
+      - $ref: "#/components/parameters/ResourceId"
+    get:
+      tags: [Owner Learning]
+      summary: Read a tenant-scoped learning activity
+      security:
+        - sessionCookie: []
+      responses:
+        "200":
+          $ref: "#/components/responses/PortfolioObject"
+        "401":
+          $ref: "#/components/responses/Error"
+        "404":
+          $ref: "#/components/responses/Error"
+    patch:
+      tags: [Owner Learning]
+      summary: Update a tenant-scoped learning activity
+      security:
+        - sessionCookie: []
+          csrfToken: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/LearningActivityUpdate"
+      responses:
+        "200":
+          $ref: "#/components/responses/PortfolioObject"
+        "400":
+          $ref: "#/components/responses/Error"
+        "401":
+          $ref: "#/components/responses/Error"
+        "404":
+          $ref: "#/components/responses/Error"
+    delete:
+      tags: [Owner Learning]
+      summary: Delete a tenant-scoped learning activity
+      security:
+        - sessionCookie: []
+          csrfToken: []
+      responses:
+        "200":
+          $ref: "#/components/responses/Deleted"
+        "401":
+          $ref: "#/components/responses/Error"
+        "404":
+          $ref: "#/components/responses/Error"
+  /api/owner/learning-milestones:
+    get:
+      tags: [Owner Learning]
+      summary: List tenant-scoped learning milestones
+      security:
+        - sessionCookie: []
+      responses:
+        "200":
+          $ref: "#/components/responses/PortfolioArray"
+        "401":
+          $ref: "#/components/responses/Error"
+    post:
+      tags: [Owner Learning]
+      summary: Create a learning milestone
+      security:
+        - sessionCookie: []
+          csrfToken: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/LearningMilestoneInput"
+      responses:
+        "201":
+          $ref: "#/components/responses/PortfolioObject"
+        "400":
+          $ref: "#/components/responses/Error"
+        "401":
+          $ref: "#/components/responses/Error"
+        "429":
+          $ref: "#/components/responses/Error"
+  /api/owner/learning-milestones/{id}:
+    parameters:
+      - $ref: "#/components/parameters/ResourceId"
+    get:
+      tags: [Owner Learning]
+      summary: Read a tenant-scoped learning milestone
+      security:
+        - sessionCookie: []
+      responses:
+        "200":
+          $ref: "#/components/responses/PortfolioObject"
+        "401":
+          $ref: "#/components/responses/Error"
+        "404":
+          $ref: "#/components/responses/Error"
+    patch:
+      tags: [Owner Learning]
+      summary: Update a tenant-scoped learning milestone
+      security:
+        - sessionCookie: []
+          csrfToken: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/LearningMilestoneUpdate"
+      responses:
+        "200":
+          $ref: "#/components/responses/PortfolioObject"
+        "400":
+          $ref: "#/components/responses/Error"
+        "401":
+          $ref: "#/components/responses/Error"
+        "404":
+          $ref: "#/components/responses/Error"
+    delete:
+      tags: [Owner Learning]
+      summary: Delete a tenant-scoped learning milestone
+      security:
+        - sessionCookie: []
+          csrfToken: []
+      responses:
+        "200":
+          $ref: "#/components/responses/Deleted"
+        "401":
+          $ref: "#/components/responses/Error"
+        "404":
+          $ref: "#/components/responses/Error"
+  /api/owner/learning-calendar:
+    get:
+      tags: [Owner Learning]
+      summary: Return the learning calendar for a local month
+      description: Timed activities use the requested timezone; all-day activities retain their stored local date.
+      security:
+        - sessionCookie: []
+      parameters:
+        - name: month
+          in: query
+          required: true
+          schema:
+            type: string
+            pattern: "^\\d{4}-(0[1-9]|1[0-2])$"
+            example: "2025-03"
+        - name: tz
+          in: query
+          required: false
+          description: Valid IANA timezone name.
+          schema:
+            type: string
+            minLength: 1
+            maxLength: 64
+            example: "Asia/Kolkata"
+      responses:
+        "200":
+          description: Every local calendar day in the requested month and its learning events.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/LearningCalendarResponse"
+        "400":
+          $ref: "#/components/responses/Error"
+        "401":
+          $ref: "#/components/responses/Error"
+  /api/owner/learning-timezone:
+    get:
+      tags: [Owner Learning]
+      summary: Read the tenant learning timezone preference
+      security:
+        - sessionCookie: []
+      responses:
+        "200":
+          description: Saved IANA timezone, defaulting to UTC when unset.
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/LearningTimezoneResponse" }
+        "401": { $ref: "#/components/responses/Error" }
+    put:
+      tags: [Owner Learning]
+      summary: Update the tenant learning timezone preference
+      security:
+        - sessionCookie: []
+          csrfToken: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/LearningTimezoneUpdate" }
+            example:
+              timezone: Asia/Kolkata
+      responses:
+        "200":
+          description: Saved timezone and update timestamp.
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/LearningTimezoneResponse" }
+        "400": { $ref: "#/components/responses/Error" }
+        "401": { $ref: "#/components/responses/Error" }
+  /api/owner/skills/{id}/status:
+    parameters:
+      - $ref: "#/components/parameters/ResourceId"
+    patch:
+      tags: [Owner Learning]
+      summary: Update skill learning status and review schedule
+      security:
+        - sessionCookie: []
+          csrfToken: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/SkillLearningStatusInput"
+      responses:
+        "200":
+          $ref: "#/components/responses/PortfolioObject"
+        "400":
+          $ref: "#/components/responses/Error"
+        "401":
+          $ref: "#/components/responses/Error"
+        "404":
+          $ref: "#/components/responses/Error"
+  /api/owner/resumes:
+    get:
+      tags: [Owner Content CMS]
+      summary: List workspace resumes
+      security: [{ sessionCookie: [] }]
+      responses:
+        "200": { $ref: "#/components/responses/ResumeList" }
+        "401": { $ref: "#/components/responses/Error" }
+    post:
+      tags: [Owner Content CMS]
+      summary: Upload a PDF resume
+      description: Requires a PDF extension, application/pdf MIME type, %PDF- signature, and size no greater than 5 MB.
+      security: [{ sessionCookie: [], csrfToken: [] }]
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema: { $ref: "#/components/schemas/ResumeUpload" }
+      responses:
+        "201": { $ref: "#/components/responses/ResumeObject" }
+        "400": { $ref: "#/components/responses/Error" }
+        "401": { $ref: "#/components/responses/Error" }
+  /api/owner/resumes/{id}:
+    parameters: [{ $ref: "#/components/parameters/ResourceId" }]
+    get:
+      tags: [Owner Content CMS]
+      summary: Read a workspace resume
+      security: [{ sessionCookie: [] }]
+      responses:
+        "200": { $ref: "#/components/responses/ResumeObject" }
+        "401": { $ref: "#/components/responses/Error" }
+        "404": { $ref: "#/components/responses/Error" }
+    patch:
+      tags: [Owner Content CMS]
+      summary: Update resume metadata
+      security: [{ sessionCookie: [], csrfToken: [] }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/ResumeUpdate" }
+      responses:
+        "200": { $ref: "#/components/responses/ResumeObject" }
+        "400": { $ref: "#/components/responses/Error" }
+        "404": { $ref: "#/components/responses/Error" }
+    delete:
+      tags: [Owner Content CMS]
+      summary: Delete a resume and its stored file
+      security: [{ sessionCookie: [], csrfToken: [] }]
+      responses:
+        "200": { $ref: "#/components/responses/Deleted" }
+        "404": { $ref: "#/components/responses/Error" }
+  /api/owner/resumes/{id}/active:
+    parameters: [{ $ref: "#/components/parameters/ResourceId" }]
+    patch:
+      tags: [Owner Content CMS]
+      summary: Select the active resume version transactionally
+      security: [{ sessionCookie: [], csrfToken: [] }]
+      responses:
+        "200": { $ref: "#/components/responses/PortfolioObject" }
+        "404": { $ref: "#/components/responses/Error" }
+  /api/owner/resumes/{id}/visibility:
+    parameters: [{ $ref: "#/components/parameters/ResourceId" }]
+    patch:
+      tags: [Owner Content CMS]
+      summary: Change resume public visibility
+      security: [{ sessionCookie: [], csrfToken: [] }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [visibility]
+              properties:
+                visibility: { type: string, enum: [public, private] }
+      responses:
+        "200": { $ref: "#/components/responses/PortfolioObject" }
+        "404": { $ref: "#/components/responses/Error" }
+  /api/owner/resumes/{id}/signed-url:
+    parameters: [{ $ref: "#/components/parameters/ResourceId" }]
+    get:
+      tags: [Owner Content CMS]
+      summary: Create a five-minute signed resume URL
+      security: [{ sessionCookie: [] }]
+      responses:
+        "200": { $ref: "#/components/responses/ResumeSignedUrl" }
+        "404": { $ref: "#/components/responses/Error" }
+  /api/owner/articles:
+    get:
+      tags: [Owner Content CMS]
+      summary: List workspace articles
+      security: [{ sessionCookie: [] }]
+      parameters:
+        - { name: page, in: query, schema: { type: integer, minimum: 1, default: 1 } }
+        - { name: limit, in: query, schema: { type: integer, minimum: 1, maximum: 100, default: 20 } }
+        - { name: q, in: query, schema: { type: string } }
+        - { name: status, in: query, schema: { type: string, enum: [draft, scheduled, published, archived] } }
+      responses:
+        "200": { $ref: "#/components/responses/ArticleList" }
+        "401": { $ref: "#/components/responses/Error" }
+    post:
+      tags: [Owner Content CMS]
+      summary: Create a Markdown article
+      security: [{ sessionCookie: [], csrfToken: [] }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/ArticleInput" }
+      responses:
+        "201": { $ref: "#/components/responses/ArticleObject" }
+        "400": { $ref: "#/components/responses/Error" }
+        "409": { $ref: "#/components/responses/Error" }
+  /api/owner/articles/{id}:
+    parameters: [{ $ref: "#/components/parameters/ResourceId" }]
+    get:
+      tags: [Owner Content CMS]
+      summary: Read an owner article including raw Markdown
+      security: [{ sessionCookie: [] }]
+      responses:
+        "200": { $ref: "#/components/responses/ArticleObject" }
+        "404": { $ref: "#/components/responses/Error" }
+    patch:
+      tags: [Owner Content CMS]
+      summary: Update an article
+      security: [{ sessionCookie: [], csrfToken: [] }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/ArticleUpdate" }
+      responses:
+        "200": { $ref: "#/components/responses/ArticleObject" }
+        "400": { $ref: "#/components/responses/Error" }
+        "409": { $ref: "#/components/responses/Error" }
+    delete:
+      tags: [Owner Content CMS]
+      summary: Delete an article
+      security: [{ sessionCookie: [], csrfToken: [] }]
+      responses:
+        "200": { $ref: "#/components/responses/Deleted" }
+        "404": { $ref: "#/components/responses/Error" }
+  /api/owner/articles/{id}/status:
+    parameters: [{ $ref: "#/components/parameters/ResourceId" }]
+    patch:
+      tags: [Owner Content CMS]
+      summary: Publish, unpublish, archive, or schedule an article
+      security: [{ sessionCookie: [], csrfToken: [] }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/ArticleStatus" }
+      responses:
+        "200": { $ref: "#/components/responses/PortfolioObject" }
+        "400": { $ref: "#/components/responses/Error" }
+        "404": { $ref: "#/components/responses/Error" }
+  /api/owner/testimonials:
+    get:
+      tags: [Owner Content CMS]
+      summary: List workspace testimonials
+      security: [{ sessionCookie: [] }]
+      parameters:
+        - { name: page, in: query, schema: { type: integer, minimum: 1, default: 1 } }
+        - { name: limit, in: query, schema: { type: integer, minimum: 1, maximum: 100, default: 20 } }
+        - { name: status, in: query, schema: { type: string, enum: [requested, granted, declined, withdrawn] } }
+      responses:
+        "200": { $ref: "#/components/responses/TestimonialList" }
+    post:
+      tags: [Owner Content CMS]
+      summary: Create a testimonial
+      security: [{ sessionCookie: [], csrfToken: [] }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/TestimonialInput" }
+      responses:
+        "201": { $ref: "#/components/responses/TestimonialObject" }
+        "400": { $ref: "#/components/responses/Error" }
+  /api/owner/testimonials/{id}:
+    parameters: [{ $ref: "#/components/parameters/ResourceId" }]
+    get:
+      tags: [Owner Content CMS]
+      summary: Read an owner testimonial
+      security: [{ sessionCookie: [] }]
+      responses:
+        "200": { $ref: "#/components/responses/TestimonialObject" }
+        "404": { $ref: "#/components/responses/Error" }
+    patch:
+      tags: [Owner Content CMS]
+      summary: Update testimonial or consent status
+      security: [{ sessionCookie: [], csrfToken: [] }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/TestimonialUpdate" }
+      responses:
+        "200": { $ref: "#/components/responses/TestimonialObject" }
+        "404": { $ref: "#/components/responses/Error" }
+    delete:
+      tags: [Owner Content CMS]
+      summary: Delete a testimonial
+      security: [{ sessionCookie: [], csrfToken: [] }]
+      responses:
+        "200": { $ref: "#/components/responses/Deleted" }
+        "404": { $ref: "#/components/responses/Error" }
+  /api/owner/guestbook:
+    get:
+      tags: [Owner Content CMS]
+      summary: List and moderate workspace guestbook entries
+      security: [{ sessionCookie: [] }]
+      parameters:
+        - { name: page, in: query, schema: { type: integer, minimum: 1, default: 1 } }
+        - { name: limit, in: query, schema: { type: integer, minimum: 1, maximum: 100, default: 20 } }
+        - { name: status, in: query, schema: { type: string, enum: [pending, approved, rejected, hidden] } }
+      responses:
+        "200": { $ref: "#/components/responses/GuestbookList" }
+  /api/owner/guestbook/{id}/moderation:
+    parameters: [{ $ref: "#/components/parameters/ResourceId" }]
+    patch:
+      tags: [Owner Content CMS]
+      summary: Approve, reject, or hide a guestbook entry
+      security: [{ sessionCookie: [], csrfToken: [] }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/GuestbookModeration" }
+      responses:
+        "200": { $ref: "#/components/responses/GuestbookModerationResult" }
+        "404": { $ref: "#/components/responses/Error" }
+  /api/owner/guestbook/bulk-moderation:
+    post:
+      tags: [Owner Content CMS]
+      summary: Bulk approve, reject, or hide guestbook entries
+      security: [{ sessionCookie: [], csrfToken: [] }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/GuestbookBulkModeration" }
+      responses:
+        "200": { $ref: "#/components/responses/GuestbookBulkResult" }
+        "400": { $ref: "#/components/responses/Error" }
+  /api/public/{slug}/resumes/{id}/download:
+    parameters:
+      - { $ref: "#/components/parameters/PublicSlug" }
+      - { $ref: "#/components/parameters/ResourceId" }
+    get:
+      tags: [Public Content CMS]
+      summary: Download a public resume PDF
+      description: Only public resumes belonging to an active workspace with a published profile are available.
+      responses:
+        "200":
+          description: PDF document.
+          content: { application/pdf: { schema: { type: string, format: binary } } }
+        "404": { $ref: "#/components/responses/Error" }
+  /api/public/resumes/file/{token}:
+    get:
+      tags: [Public Content CMS]
+      summary: Download a private resume using its five-minute signed token
+      parameters:
+        - name: token
+          in: path
+          required: true
+          schema: { type: string }
+      responses:
+        "200":
+          description: PDF document.
+          content: { application/pdf: { schema: { type: string, format: binary } } }
+        "404": { $ref: "#/components/responses/Error" }
+  /api/public/{slug}/articles:
+    get:
+      tags: [Public Content CMS]
+      summary: List published articles
+      parameters:
+        - { $ref: "#/components/parameters/PublicSlug" }
+        - { name: page, in: query, schema: { type: integer, minimum: 1, default: 1 } }
+        - { name: limit, in: query, schema: { type: integer, minimum: 1, maximum: 100, default: 20 } }
+        - { name: tag, in: query, schema: { type: string, maxLength: 40 } }
+      responses:
+        "200": { $ref: "#/components/responses/ArticleList" }
+        "404": { $ref: "#/components/responses/Error" }
+  /api/public/{slug}/articles/{articleSlug}:
+    get:
+      tags: [Public Content CMS]
+      summary: Read a published article by slug
+      parameters:
+        - { $ref: "#/components/parameters/PublicSlug" }
+        - name: articleSlug
+          in: path
+          required: true
+          schema: { type: string, pattern: "^[a-z0-9]+(?:-[a-z0-9]+)*$" }
+      responses:
+        "200": { $ref: "#/components/responses/ArticleObject" }
+        "404": { $ref: "#/components/responses/Error" }
+  /api/public/{slug}/testimonials:
+    get:
+      tags: [Public Content CMS]
+      summary: List public testimonials
+      description: Includes only entries with permissionStatus granted and visibility public.
+      parameters: [{ $ref: "#/components/parameters/PublicSlug" }]
+      responses:
+        "200": { $ref: "#/components/responses/PublicTestimonialList" }
+        "404": { $ref: "#/components/responses/Error" }
+  /api/public/{slug}/guestbook/challenge:
+    get:
+      tags: [Public Content CMS]
+      summary: Request a one-use guestbook timing challenge
+      description: Challenge is bound to requester and portfolio, expires after ten minutes, and requires two seconds before submission.
+      parameters: [{ $ref: "#/components/parameters/PublicSlug" }]
+      responses:
+        "200": { $ref: "#/components/responses/GuestbookChallenge" }
+        "404": { $ref: "#/components/responses/Error" }
+  /api/public/{slug}/guestbook:
+    parameters: [{ $ref: "#/components/parameters/PublicSlug" }]
+    get:
+      tags: [Public Content CMS]
+      summary: List approved guestbook entries
+      responses:
+        "200": { $ref: "#/components/responses/PublicGuestbookList" }
+        "404": { $ref: "#/components/responses/Error" }
+    post:
+      tags: [Public Content CMS]
+      summary: Submit a guestbook entry
+      description: Three submissions per hour per IP and portfolio. New entries are pending; text is escaped; at most two links are allowed.
+      security: [{ csrfToken: [] }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/GuestbookInput" }
+      responses:
+        "202": { $ref: "#/components/responses/GuestbookAccepted" }
+        "400": { $ref: "#/components/responses/Error" }
+        "409": { $ref: "#/components/responses/Error" }
+        "429": { $ref: "#/components/responses/Error" }
+  /api/public/{slug}/guestbook/{id}/report:
+    post:
+      tags: [Public Content CMS]
+      summary: Report an approved guestbook entry
+      security: [{ csrfToken: [] }]
+      parameters:
+        - { $ref: "#/components/parameters/PublicSlug" }
+        - { $ref: "#/components/parameters/ResourceId" }
+      responses:
+        "200": { $ref: "#/components/responses/GuestbookReportResult" }
+        "404": { $ref: "#/components/responses/Error" }
+  /api/owner/passport:
+    get:
+      tags: [Owner Passport]
+      summary: Read or initialize the current workspace passport
+      security:
+        - sessionCookie: []
+      responses:
+        "200":
+          $ref: "#/components/responses/PassportObject"
+        "401":
+          $ref: "#/components/responses/Error"
+        "403":
+          $ref: "#/components/responses/Error"
+    put:
+      tags: [Owner Passport]
+      summary: Replace passport visibility settings
+      security:
+        - sessionCookie: []
+          csrfToken: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/PassportInput"
+      responses:
+        "200":
+          $ref: "#/components/responses/PassportObject"
+        "400":
+          $ref: "#/components/responses/Error"
+        "401":
+          $ref: "#/components/responses/Error"
+        "403":
+          $ref: "#/components/responses/Error"
+  /api/owner/passport/rotate-id:
+    post:
+      tags: [Owner Passport]
+      summary: Rotate the public passport ID and invalidate the previous link
+      security:
+        - sessionCookie: []
+          csrfToken: []
+      responses:
+        "200":
+          $ref: "#/components/responses/PassportObject"
+        "401":
+          $ref: "#/components/responses/Error"
+        "403":
+          $ref: "#/components/responses/Error"
+  /api/owner/passport/disable:
+    post:
+      tags: [Owner Passport]
+      summary: Disable public passport lookups
+      security:
+        - sessionCookie: []
+          csrfToken: []
+      responses:
+        "200":
+          $ref: "#/components/responses/PassportObject"
+        "401":
+          $ref: "#/components/responses/Error"
+        "403":
+          $ref: "#/components/responses/Error"
+  /api/owner/credentials:
+    get:
+      tags: [Owner Passport]
+      summary: List credentials for the current workspace
+      security:
+        - sessionCookie: []
+      responses:
+        "200":
+          $ref: "#/components/responses/CredentialArray"
+        "401":
+          $ref: "#/components/responses/Error"
+        "403":
+          $ref: "#/components/responses/Error"
+    post:
+      tags: [Owner Passport]
+      summary: Create a workspace credential
+      security:
+        - sessionCookie: []
+          csrfToken: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CredentialInput"
+      responses:
+        "201":
+          $ref: "#/components/responses/CredentialObject"
+        "400":
+          $ref: "#/components/responses/Error"
+        "401":
+          $ref: "#/components/responses/Error"
+        "403":
+          $ref: "#/components/responses/Error"
+  /api/owner/credentials/{id}:
+    parameters:
+      - $ref: "#/components/parameters/ResourceId"
+    get:
+      tags: [Owner Passport]
+      summary: Read a workspace credential
+      security:
+        - sessionCookie: []
+      responses:
+        "200":
+          $ref: "#/components/responses/CredentialObject"
+        "401":
+          $ref: "#/components/responses/Error"
+        "403":
+          $ref: "#/components/responses/Error"
+        "404":
+          $ref: "#/components/responses/Error"
+    patch:
+      tags: [Owner Passport]
+      summary: Update a workspace credential
+      security:
+        - sessionCookie: []
+          csrfToken: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CredentialUpdate"
+      responses:
+        "200":
+          $ref: "#/components/responses/CredentialObject"
+        "400":
+          $ref: "#/components/responses/Error"
+        "401":
+          $ref: "#/components/responses/Error"
+        "403":
+          $ref: "#/components/responses/Error"
+        "404":
+          $ref: "#/components/responses/Error"
+    delete:
+      tags: [Owner Passport]
+      summary: Revoke a workspace credential
+      description: Records revokedAt and returns the normal deletion result; the shared credential lookup then reports revoked.
+      security:
+        - sessionCookie: []
+          csrfToken: []
+      responses:
+        "200":
+          $ref: "#/components/responses/Deleted"
+        "401":
+          $ref: "#/components/responses/Error"
+        "403":
+          $ref: "#/components/responses/Error"
+        "404":
+          $ref: "#/components/responses/Error"
+  /api/admin/credentials/{id}/verify:
+    parameters:
+      - $ref: "#/components/parameters/ResourceId"
+    post:
+      tags: [Admin Credential Verification]
+      summary: Record issuer verification for a credential
+      description: Requires a verified superadmin session. Owners cannot set issuer_verified through owner credential routes.
+      security:
+        - sessionCookie: []
+          csrfToken: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CredentialVerifyInput"
+      responses:
+        "200":
+          $ref: "#/components/responses/CredentialObject"
+        "400":
+          $ref: "#/components/responses/Error"
+        "401":
+          $ref: "#/components/responses/Error"
+        "403":
+          $ref: "#/components/responses/Error"
+        "404":
+          $ref: "#/components/responses/Error"
   /api/owner/{resource}:
     parameters:
       - $ref: "#/components/parameters/OwnerResource"
@@ -922,7 +1751,11 @@ paths:
     get:
       tags: [Owner]
       summary: List project releases newest-first
+<<<<<<< HEAD
       description: Ordered by releaseDate descending, then version descending.
+=======
+      description: Automatically ordered by releaseDate descending, then version descending. Approved B-5 Option A; no manual release reorder endpoint is provided.
+>>>>>>> 97570f04 (folio)
       security:
         - sessionCookie: []
       responses:
@@ -1141,6 +1974,10 @@ paths:
     get:
       tags: [Public Portfolio]
       summary: List public releases of a published project newest-first
+<<<<<<< HEAD
+=======
+      description: Automatically ordered by releaseDate descending, then version descending, matching approved B-5 Option A. Project milestones remain manually reorderable.
+>>>>>>> 97570f04 (folio)
       security: []
       responses:
         "200":
@@ -1289,6 +2126,181 @@ paths:
           $ref: "#/components/responses/Error"
         "429":
           $ref: "#/components/responses/Error"
+  /api/owner/coding-profiles:
+    get:
+      tags: [Coding Integrations]
+      summary: List coding profiles for the authenticated workspace
+      security:
+        - sessionCookie: []
+      responses:
+        "200":
+          $ref: "#/components/responses/PortfolioArray"
+        "401":
+          $ref: "#/components/responses/Error"
+    post:
+      tags: [Coding Integrations]
+      summary: Create a coding profile
+      security:
+        - sessionCookie: []
+          csrfToken: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CodingProfileInput"
+      responses:
+        "201":
+          description: Owner coding-profile DTO.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PortfolioObjectResponse"
+        "409":
+          $ref: "#/components/responses/Error"
+  /api/owner/coding-profiles/{id}:
+    parameters:
+      - $ref: "#/components/parameters/ResourceId"
+    get:
+      tags: [Coding Integrations]
+      summary: Read a coding profile owned by the authenticated workspace
+      security:
+        - sessionCookie: []
+      responses:
+        "200":
+          $ref: "#/components/responses/CodingProfile"
+        "404":
+          $ref: "#/components/responses/Error"
+    patch:
+      tags: [Coding Integrations]
+      summary: Update an owner coding profile
+      security:
+        - sessionCookie: []
+          csrfToken: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CodingProfileUpdate"
+      responses:
+        "200":
+          $ref: "#/components/responses/CodingProfile"
+        "404":
+          $ref: "#/components/responses/Error"
+    delete:
+      tags: [Coding Integrations]
+      summary: Delete an owner coding profile
+      security:
+        - sessionCookie: []
+          csrfToken: []
+      responses:
+        "200":
+          $ref: "#/components/responses/Deleted"
+        "404":
+          $ref: "#/components/responses/Error"
+  /api/owner/contributions:
+    get:
+      tags: [Coding Integrations]
+      summary: List workspace contribution records
+      security:
+        - sessionCookie: []
+      responses:
+        "200":
+          $ref: "#/components/responses/PortfolioArray"
+    post:
+      tags: [Coding Integrations]
+      summary: Create a manually attributed contribution record
+      security:
+        - sessionCookie: []
+          csrfToken: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ContributionInput"
+      responses:
+        "201":
+          $ref: "#/components/responses/Contribution"
+  /api/owner/contributions/{id}:
+    parameters:
+      - $ref: "#/components/parameters/ResourceId"
+    get:
+      tags: [Coding Integrations]
+      summary: Read a workspace contribution record
+      security:
+        - sessionCookie: []
+      responses:
+        "200":
+          $ref: "#/components/responses/Contribution"
+        "404":
+          $ref: "#/components/responses/Error"
+    patch:
+      tags: [Coding Integrations]
+      summary: Update a workspace contribution record
+      security:
+        - sessionCookie: []
+          csrfToken: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ContributionUpdate"
+      responses:
+        "200":
+          $ref: "#/components/responses/Contribution"
+        "404":
+          $ref: "#/components/responses/Error"
+        "409":
+          $ref: "#/components/responses/Error"
+    delete:
+      tags: [Coding Integrations]
+      summary: Delete a workspace contribution record
+      security:
+        - sessionCookie: []
+          csrfToken: []
+      responses:
+        "200":
+          $ref: "#/components/responses/Deleted"
+        "404":
+          $ref: "#/components/responses/Error"
+  /api/owner/integrations/github/sync:
+    post:
+      tags: [Coding Integrations]
+      summary: Sync public GitHub profile data
+      description: Limited to one request per minute. Tokens remain server-side; stale cached stats are returned on provider failures.
+      security:
+        - sessionCookie: []
+          csrfToken: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [username]
+              properties:
+                username:
+                  type: string
+                  pattern: "^[A-Za-z0-9](?:[A-Za-z0-9-]{0,37}[A-Za-z0-9])?$"
+      responses:
+        "200":
+          $ref: "#/components/responses/CodingIntegration"
+        "429":
+          $ref: "#/components/responses/Error"
+        "503":
+          $ref: "#/components/responses/Error"
+  /api/owner/integrations/status:
+    get:
+      tags: [Coding Integrations]
+      summary: Read sanitized integration sync status
+      security:
+        - sessionCookie: []
+      responses:
+        "200":
+          $ref: "#/components/responses/PortfolioArray"
   /api/public/assets/{key}:
     get:
       tags: [Public Portfolio]
@@ -1323,6 +2335,136 @@ paths:
               schema:
                 $ref: "#/components/schemas/PortfolioObjectResponse"
         "404":
+          $ref: "#/components/responses/Error"
+  /api/public/{slug}/github:
+    get:
+      tags: [Coding Integrations]
+      summary: Read cached public GitHub stats and contribution graph
+      parameters:
+        - $ref: "#/components/parameters/PublicSlug"
+      responses:
+        "200":
+          $ref: "#/components/responses/CodingIntegration"
+        "404":
+          $ref: "#/components/responses/Error"
+  /api/public/{slug}/coding-profiles:
+    get:
+      tags: [Coding Integrations]
+      summary: List public coding profiles
+      parameters:
+        - $ref: "#/components/parameters/PublicSlug"
+      responses:
+        "200":
+          $ref: "#/components/responses/PortfolioArray"
+        "404":
+          $ref: "#/components/responses/Error"
+  /api/public/{slug}/contributions:
+    get:
+      tags: [Coding Integrations]
+      summary: List public contribution records
+      parameters:
+        - $ref: "#/components/parameters/PublicSlug"
+      responses:
+        "200":
+          $ref: "#/components/responses/PortfolioArray"
+        "404":
+          $ref: "#/components/responses/Error"
+  /api/public/{slug}/learning:
+    get:
+      tags: [Public Learning]
+      summary: List public learning activities and milestones
+      description: Requires an active workspace and published profile; only public records and publicSummary fields are included.
+      parameters:
+        - $ref: "#/components/parameters/PublicSlug"
+      responses:
+        "200":
+          description: Whitelisted public learning DTOs with no private notes or linked identifiers.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/LearningPublicResponse"
+        "404":
+          $ref: "#/components/responses/Error"
+  /api/public/{slug}/learning-milestones:
+    get:
+      tags: [Public Learning]
+      summary: List public learning milestones
+      description: Requires an active workspace and published profile; returns public summaries only and omits notes and linked IDs.
+      parameters:
+        - $ref: "#/components/parameters/PublicSlug"
+      responses:
+        "200":
+          description: Whitelisted public milestone DTOs.
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/LearningPublicMilestonesResponse" }
+        "404": { $ref: "#/components/responses/Error" }
+  /api/public/passports/{publicId}:
+    parameters:
+      - name: publicId
+        in: path
+        required: true
+        schema:
+          type: string
+          minLength: 16
+          maxLength: 64
+          pattern: "^[A-Za-z0-9_-]+$"
+    get:
+      tags: [Public Passport]
+      summary: Read enabled public passport sections
+      description: Private, disabled, and unknown passport IDs return the same not-found response. Only owner-enabled sections and public source records are included; profile location also requires publicFields.location.
+      responses:
+        "200":
+          $ref: "#/components/responses/PublicPassport"
+        "404":
+          $ref: "#/components/responses/Error"
+        "429":
+          $ref: "#/components/responses/Error"
+  /api/public/passports/{publicId}/qr:
+    parameters:
+      - name: publicId
+        in: path
+        required: true
+        schema:
+          type: string
+          minLength: 16
+          maxLength: 64
+          pattern: "^[A-Za-z0-9_-]+$"
+    get:
+      tags: [Public Passport]
+      summary: Generate a QR image for a public passport
+      description: The QR payload is only the absolute frontend passport URL; no personal data is encoded.
+      responses:
+        "200":
+          description: Server-generated QR as SVG.
+          content:
+            image/svg+xml:
+              schema:
+                type: string
+        "404":
+          $ref: "#/components/responses/Error"
+        "429":
+          $ref: "#/components/responses/Error"
+  /api/public/credentials/{credentialPublicId}:
+    parameters:
+      - name: credentialPublicId
+        in: path
+        required: true
+        schema:
+          type: string
+          minLength: 16
+          maxLength: 64
+          pattern: "^[A-Za-z0-9_-]+$"
+    get:
+      tags: [Public Passport]
+      summary: Read a shared public credential
+      description: Returns an allowlisted credential DTO without internal evidence or verification source fields.
+      responses:
+        "200":
+          $ref: "#/components/responses/PublicCredential"
+        "404":
+          $ref: "#/components/responses/Error"
+        "429":
           $ref: "#/components/responses/Error"
   /api/public/{slug}/projects:
     get:
@@ -1437,6 +2579,90 @@ paths:
           $ref: "#/components/responses/Error"
         "429":
           $ref: "#/components/responses/Error"
+  /api/owner/recruiter-profile:
+    get:
+      tags: [Owner]
+      summary: Get the tenant recruiter profile
+      security: [{ sessionCookie: [] }]
+      responses:
+        "200": { $ref: "#/components/responses/PortfolioObject" }
+        "401": { $ref: "#/components/responses/Error" }
+    put:
+      tags: [Owner]
+      summary: Replace the tenant recruiter profile
+      security: [{ sessionCookie: [], csrfToken: [] }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/RecruiterProfileInput" }
+      responses:
+        "200": { $ref: "#/components/responses/PortfolioObject" }
+        "400": { $ref: "#/components/responses/Error" }
+        "401": { $ref: "#/components/responses/Error" }
+  /api/owner/career-assessments:
+    get:
+      tags: [Owner]
+      summary: List career assessments
+      security: [{ sessionCookie: [] }]
+      responses:
+        "200": { $ref: "#/components/responses/PortfolioArray" }
+    post:
+      tags: [Owner]
+      summary: Create a transparent role readiness assessment
+      security: [{ sessionCookie: [], csrfToken: [] }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/CareerAssessmentInput" }
+      responses:
+        "201": { $ref: "#/components/responses/PortfolioObject" }
+        "400": { $ref: "#/components/responses/Error" }
+  /api/owner/recommendations:
+    get:
+      tags: [Owner]
+      summary: Refresh and list explicit career recommendations
+      security: [{ sessionCookie: [] }]
+      responses:
+        "200": { $ref: "#/components/responses/PortfolioArray" }
+  /api/owner/recommendations/refresh:
+    post:
+      tags: [Owner]
+      summary: Re-evaluate recommendation rules
+      security: [{ sessionCookie: [], csrfToken: [] }]
+      responses:
+        "200": { $ref: "#/components/responses/PortfolioObject" }
+  /api/owner/recommendations/{id}:
+    patch:
+      tags: [Owner]
+      summary: Dismiss, snooze, or complete a recommendation
+      security: [{ sessionCookie: [], csrfToken: [] }]
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: string, pattern: '^[a-fA-F0-9]{24}$' }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/RecommendationUpdate" }
+      responses:
+        "200": { $ref: "#/components/responses/PortfolioObject" }
+        "400": { $ref: "#/components/responses/Error" }
+        "404": { $ref: "#/components/responses/Error" }
+  /api/public/{slug}/recruiter:
+    get:
+      tags: [Public Portfolio]
+      summary: Get selected public recruiter profile data
+      description: Rate-limited. Excludes private contact values, unselected resources, unpublished resources, assessment data, and tenant or owner identifiers.
+      parameters:
+        - $ref: "#/components/parameters/PublicSlug"
+      responses:
+        "200": { $ref: "#/components/responses/PortfolioObject" }
+        "404": { $ref: "#/components/responses/Error" }
+        "429": { $ref: "#/components/responses/Error" }
 components:
   securitySchemes:
     sessionCookie:
@@ -1466,6 +2692,12 @@ components:
         application/json:
           schema:
             $ref: "#/components/schemas/PortfolioListResponse"
+    PortfolioObject:
+      description: Whitelisted API resource DTO.
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/PortfolioObjectResponse"
     Deleted:
       description: Resource deletion result.
       content:
@@ -1478,6 +2710,174 @@ components:
         application/json:
           schema:
             $ref: "#/components/schemas/AcceptedResponse"
+    CodingProfile:
+      description: Whitelisted coding-profile DTO.
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/PortfolioObjectResponse"
+    Contribution:
+      description: Whitelisted contribution record DTO.
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/PortfolioObjectResponse"
+    CodingIntegration:
+      description: Whitelisted provider stats and sync metadata.
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/PortfolioObjectResponse"
+    PortfolioArray:
+      description: Array of whitelisted API DTOs.
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/PortfolioArrayResponse"
+    ResumeObject:
+      description: Resume metadata DTO; the internal storage key is never returned.
+      content:
+        application/json:
+          schema: { $ref: "#/components/schemas/ResumeObjectResponse" }
+    ResumeList:
+      description: Owner resume DTO array.
+      content:
+        application/json:
+          schema: { $ref: "#/components/schemas/ResumeArrayResponse" }
+    ArticleObject:
+      description: Owner or public article DTO, depending on the route.
+      content:
+        application/json:
+          schema: { $ref: "#/components/schemas/ArticleObjectResponse" }
+    ArticleList:
+      description: Published or owner article list with pagination metadata.
+      content:
+        application/json:
+          schema: { $ref: "#/components/schemas/ArticleListResponse" }
+    TestimonialObject:
+      description: Owner testimonial DTO; public routes omit consent notes and evidence.
+      content:
+        application/json:
+          schema: { $ref: "#/components/schemas/TestimonialObjectResponse" }
+    TestimonialList:
+      description: Paginated owner testimonial DTO list.
+      content:
+        application/json:
+          schema: { $ref: "#/components/schemas/TestimonialListResponse" }
+    PublicTestimonialList:
+      description: Public testimonials with consent notes and evidence omitted.
+      content:
+        application/json:
+          schema: { $ref: "#/components/schemas/TestimonialArrayResponse" }
+    GuestbookList:
+      description: Owner guestbook entry array with moderation metadata.
+      content:
+        application/json:
+          schema: { $ref: "#/components/schemas/GuestbookArrayResponse" }
+    PublicGuestbookList:
+      description: Public approved guestbook entries only; text fields are escaped.
+      content:
+        application/json:
+          schema: { $ref: "#/components/schemas/PublicGuestbookArrayResponse" }
+    GuestbookAccepted:
+      description: Accepted guestbook submission; new entries are pending moderation.
+      content:
+        application/json:
+          schema:
+            type: object
+            required: [success, data]
+            properties:
+              success: { const: true }
+              data:
+                type: object
+                required: [accepted]
+                properties:
+                  accepted: { const: true }
+                  moderationStatus: { type: string, const: pending }
+    GuestbookModerationResult:
+      description: Moderation result for one entry.
+      content:
+        application/json:
+          schema: { $ref: "#/components/schemas/GuestbookModerationResultResponse" }
+    GuestbookBulkResult:
+      description: Count of matched and updated tenant-owned entries.
+      content:
+        application/json:
+          schema: { $ref: "#/components/schemas/GuestbookBulkResultResponse" }
+    GuestbookReportResult:
+      description: Report acknowledgement.
+      content:
+        application/json:
+          schema:
+            type: object
+            required: [success, data]
+            properties:
+              success: { const: true }
+              data:
+                type: object
+                required: [reported]
+                properties:
+                  reported: { const: true }
+    ResumeSignedUrl:
+      description: A signed private resume URL valid for five minutes.
+      content:
+        application/json:
+          schema:
+            type: object
+            required: [success, data]
+            properties:
+              success: { const: true }
+              data:
+                type: object
+                required: [url, expiresAt]
+                properties:
+                  url: { type: string }
+                  expiresAt: { type: string, format: date-time }
+    GuestbookChallenge:
+      description: One-use server-issued challenge for minimum guestbook fill time.
+      content:
+        application/json:
+          schema:
+            type: object
+            required: [success, data]
+            properties:
+              success: { const: true }
+              data:
+                type: object
+                required: [challenge, minimumFillTimeMs]
+                properties:
+                  challenge: { type: string, minLength: 32, maxLength: 64 }
+                  minimumFillTimeMs: { type: integer, const: 2000 }
+    PassportObject:
+      description: Owner passport settings DTO.
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/PassportObjectResponse"
+    CredentialObject:
+      description: Owner credential DTO, including internal verification evidence.
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/CredentialObjectResponse"
+    CredentialArray:
+      description: Owner credential DTOs for the current workspace.
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/CredentialArrayResponse"
+    PublicPassport:
+      description: Public passport containing only owner-enabled sections and public records.
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/PublicPassportResponse"
+    PublicCredential:
+      description: Public credential DTO without internal verification evidence.
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/PublicCredentialResponse"
   parameters:
     OwnerResource:
       name: resource
@@ -1516,6 +2916,131 @@ components:
         maximum: 100
         default: 20
   schemas:
+<<<<<<< HEAD
+=======
+    CodingProfileInput:
+      type: object
+      required: [provider, username, profileUrl]
+      properties:
+        provider:
+          type: string
+          enum: [github, gitlab, leetcode, hackerrank, codechef, codeforces, other]
+        username:
+          type: string
+          minLength: 1
+          maxLength: 100
+        profileUrl:
+          type: string
+          format: uri
+        publicStats:
+          $ref: "#/components/schemas/CodingProfileStats"
+        visibility:
+          type: string
+          enum: [public, private]
+    CodingProfileUpdate:
+      type: object
+      description: Partial coding-profile input; provide at least one field.
+      properties:
+        provider:
+          type: string
+          enum: [github, gitlab, leetcode, hackerrank, codechef, codeforces, other]
+        username:
+          type: string
+          minLength: 1
+          maxLength: 100
+        profileUrl:
+          type: string
+          format: uri
+        publicStats:
+          $ref: "#/components/schemas/CodingProfileStats"
+        visibility:
+          type: string
+          enum: [public, private]
+    CodingProfileStats:
+      type: object
+      additionalProperties: false
+      properties:
+        repositoryCount:
+          type: integer
+          minimum: 0
+        publicRepositoryCount:
+          type: integer
+          minimum: 0
+        followers:
+          type: integer
+          minimum: 0
+        following:
+          type: integer
+          minimum: 0
+        contributionCount:
+          type: integer
+          minimum: 0
+        rating:
+          type: number
+        maxRating:
+          type: number
+        rank:
+          type: string
+        languages:
+          type: array
+          items:
+            type: object
+            required: [name, repositoryCount]
+            properties:
+              name:
+                type: string
+              repositoryCount:
+                type: integer
+                minimum: 0
+        latestRepositories:
+          type: array
+          maxItems: 10
+          items:
+            type: object
+            required: [name, url]
+            properties:
+              name:
+                type: string
+              url:
+                type: string
+                format: uri
+              description:
+                type: [string, "null"]
+              primaryLanguage:
+                type: [string, "null"]
+              stars:
+                type: integer
+                minimum: 0
+    ContributionInput:
+      type: object
+      required: [provider, repository, contributionType, title, url, occurredAt]
+      properties:
+        provider:
+          type: string
+          enum: [github, gitlab, leetcode, hackerrank, codechef, codeforces, other]
+        repository:
+          type: string
+        contributionType:
+          type: string
+          enum: [pr, issue, merged, review, release, other]
+        title:
+          type: string
+        url:
+          type: string
+          format: uri
+        role:
+          type: string
+        occurredAt:
+          type: string
+          format: date-time
+        visibility:
+          type: string
+          enum: [public, private]
+    ContributionUpdate:
+      allOf:
+        - $ref: "#/components/schemas/ContributionInput"
+      description: Partial contribution input; provider-verified records permit visibility changes only.
+>>>>>>> 97570f04 (folio)
     ProjectMilestoneFields:
       type: object
       properties:
@@ -1756,6 +3281,7 @@ components:
           const: true
         data:
           $ref: "#/components/schemas/PublicBadgeDto"
+<<<<<<< HEAD
     AssetUploadResponse:
       type: object
       required: [success, data]
@@ -1781,6 +3307,8 @@ components:
             height:
               type: integer
               minimum: 1
+=======
+>>>>>>> 97570f04 (folio)
     HealthResponse:
       type: object
       required: [success, data]
@@ -1933,6 +3461,17 @@ components:
         data:
           type: object
           additionalProperties: true
+    PortfolioArrayResponse:
+      type: object
+      required: [success, data]
+      properties:
+        success:
+          const: true
+        data:
+          type: array
+          items:
+            type: object
+            additionalProperties: true
     PortfolioListResponse:
       type: object
       required: [success, data, meta]
@@ -2098,6 +3637,13 @@ components:
           type: array
           items:
             type: string
+        lastPracticedAt:
+          type: string
+          format: date
+        reviewAfterDays:
+          type: [integer, "null"]
+          minimum: 1
+          maximum: 3650
     AchievementInput:
       type: object
       required: [title, type]
@@ -2167,6 +3713,955 @@ components:
           type: array
           items:
             type: string
+        progressNotes:
+          type: array
+          maxItems: 100
+          items:
+            type: string
+            minLength: 1
+            maxLength: 2000
+    ResumeUpload:
+      type: object
+      required: [resume, label, type]
+      properties:
+        resume: { type: string, format: binary }
+        label: { type: string, minLength: 1, maxLength: 120 }
+        type: { type: string, enum: [general, frontend, backend, fullstack, other] }
+        visibility: { type: string, enum: [public, private], default: private }
+    ResumeUpdate:
+      type: object
+      minProperties: 1
+      properties:
+        label: { type: string, minLength: 1, maxLength: 120 }
+        type: { type: string, enum: [general, frontend, backend, fullstack, other] }
+        visibility: { type: string, enum: [public, private] }
+    ArticleInput:
+      type: object
+      required: [title, slug, bodyMarkdown]
+      properties:
+        title: { type: string, minLength: 1, maxLength: 200 }
+        slug: { type: string, pattern: "^[a-z0-9]+(?:-[a-z0-9]+)*$", maxLength: 120 }
+        excerpt: { type: string, maxLength: 500 }
+        bodyMarkdown: { type: string, minLength: 1, maxLength: 100000, description: Stored as raw Markdown; output neutralizes raw HTML and active URL schemes. }
+        tags: { type: array, maxItems: 20, items: { type: string, minLength: 1, maxLength: 40 } }
+        status: { type: string, enum: [draft, scheduled, published, archived], default: draft }
+        scheduledAt: { type: string, format: date-time, description: Required when status is scheduled. }
+        coverAsset: { type: [string, "null"], pattern: "^[a-fA-F0-9]{24}$" }
+        seo:
+          type: object
+          properties:
+            title: { type: string, maxLength: 200 }
+            description: { type: string, maxLength: 500 }
+            ogImage: { type: string, format: uri }
+    ArticleUpdate:
+      type: object
+      minProperties: 1
+      properties:
+        title: { type: string, minLength: 1, maxLength: 200 }
+        slug: { type: string, pattern: "^[a-z0-9]+(?:-[a-z0-9]+)*$", maxLength: 120 }
+        excerpt: { type: string, maxLength: 500 }
+        bodyMarkdown: { type: string, minLength: 1, maxLength: 100000 }
+        tags: { type: array, maxItems: 20, items: { type: string, minLength: 1, maxLength: 40 } }
+        status: { type: string, enum: [draft, scheduled, published, archived] }
+        scheduledAt: { type: string, format: date-time }
+        coverAsset: { type: [string, "null"], pattern: "^[a-fA-F0-9]{24}$" }
+        seo:
+          type: object
+          properties:
+            title: { type: string, maxLength: 200 }
+            description: { type: string, maxLength: 500 }
+            ogImage: { type: string, format: uri }
+    ArticleStatus:
+      type: object
+      required: [status]
+      properties:
+        status: { type: string, enum: [draft, scheduled, published, archived] }
+        scheduledAt: { type: string, format: date-time, description: Required when status is scheduled. }
+    TestimonialInput:
+      type: object
+      required: [authorName, quote]
+      properties:
+        authorName: { type: string, minLength: 1, maxLength: 120 }
+        role: { type: string, maxLength: 120 }
+        company: { type: string, maxLength: 120 }
+        quote: { type: string, minLength: 1, maxLength: 5000 }
+        date: { type: string, format: date-time }
+        permissionStatus: { type: string, enum: [requested, granted, declined, withdrawn], default: requested }
+        permissionNote: { type: string, maxLength: 2000 }
+        evidenceUrl: { type: string, format: uri }
+        visibility: { type: string, enum: [public, private], default: private }
+    TestimonialUpdate:
+      type: object
+      minProperties: 1
+      properties:
+        authorName: { type: string, minLength: 1, maxLength: 120 }
+        role: { type: string, maxLength: 120 }
+        company: { type: string, maxLength: 120 }
+        quote: { type: string, minLength: 1, maxLength: 5000 }
+        date: { type: string, format: date-time }
+        permissionStatus: { type: string, enum: [requested, granted, declined, withdrawn] }
+        permissionNote: { type: string, maxLength: 2000 }
+        evidenceUrl: { type: string, format: uri }
+        visibility: { type: string, enum: [public, private] }
+    GuestbookInput:
+      type: object
+      required: [name, message, challenge]
+      properties:
+        name: { type: string, minLength: 1, maxLength: 120 }
+        website:
+          oneOf:
+            - { type: string, format: uri }
+            - { type: string, const: "" }
+          description: HTTP or HTTPS URL or empty string.
+        message: { type: string, minLength: 1, maxLength: 500, description: At most two links. }
+        honeypot: { type: string, maxLength: 200 }
+        challenge: { type: string, minLength: 32, maxLength: 64, description: One-use challenge from the challenge endpoint; client timestamps are not accepted. }
+    GuestbookModeration:
+      type: object
+      required: [moderationStatus]
+      properties:
+        moderationStatus: { type: string, enum: [approve, reject, hide] }
+    GuestbookBulkModeration:
+      type: object
+      required: [ids, moderationStatus]
+      properties:
+        ids: { type: array, minItems: 1, maxItems: 100, items: { type: string, pattern: "^[a-fA-F0-9]{24}$" } }
+        moderationStatus: { type: string, enum: [approve, reject, hide] }
+    ResumeDto:
+      type: object
+      required: [id]
+      properties:
+        id: { type: string }
+        label: { type: string }
+        type: { type: string, enum: [general, frontend, backend, fullstack, other] }
+        originalName: { type: string }
+        sizeBytes: { type: integer }
+        sha256: { type: string, pattern: "^[a-fA-F0-9]{64}$" }
+        version: { type: integer }
+        isActive: { type: boolean }
+        visibility: { type: string, enum: [public, private] }
+        createdAt: { type: string, format: date-time }
+    ResumeObjectResponse:
+      type: object
+      required: [success, data]
+      properties:
+        success: { const: true }
+        data: { $ref: "#/components/schemas/ResumeDto" }
+    ResumeArrayResponse:
+      type: object
+      required: [success, data]
+      properties:
+        success: { const: true }
+        data:
+          type: array
+          items: { $ref: "#/components/schemas/ResumeDto" }
+    ArticleDto:
+      type: object
+      required: [id]
+      properties:
+        id: { type: string }
+        title: { type: string }
+        slug: { type: string }
+        excerpt: { type: [string, "null"] }
+        bodyMarkdown: { type: string, description: Public output has raw HTML and active schemes neutralized; owner GET returns stored Markdown. }
+        tags: { type: array, items: { type: string } }
+        status: { type: string, enum: [draft, scheduled, published, archived] }
+        scheduledAt: { type: [string, "null"], format: date-time }
+        publishedAt: { type: [string, "null"], format: date-time }
+        readingTimeMinutes: { type: integer, minimum: 1 }
+        seo:
+          type: object
+          properties:
+            title: { type: [string, "null"] }
+            description: { type: [string, "null"] }
+            ogImage: { type: [string, "null"], format: uri }
+        coverAsset: { type: [string, "null"] }
+    ArticleObjectResponse:
+      type: object
+      required: [success, data]
+      properties:
+        success: { const: true }
+        data: { $ref: "#/components/schemas/ArticleDto" }
+    ArticleListResponse:
+      type: object
+      required: [success, data, meta]
+      properties:
+        success: { const: true }
+        data:
+          type: array
+          items: { $ref: "#/components/schemas/ArticleDto" }
+        meta:
+          type: object
+          required: [page, limit, total, pages]
+          properties:
+            page: { type: integer }
+            limit: { type: integer }
+            total: { type: integer }
+            pages: { type: integer }
+    TestimonialDto:
+      type: object
+      required: [id]
+      properties:
+        id: { type: string }
+        authorName: { type: string }
+        role: { type: [string, "null"] }
+        company: { type: [string, "null"] }
+        quote: { type: string, description: Escaped text. }
+        date: { type: [string, "null"], format: date-time }
+        permissionStatus: { type: string, enum: [requested, granted, declined, withdrawn] }
+        permissionNote: { type: [string, "null"], description: Owner only; never in public DTOs. }
+        evidenceUrl: { type: [string, "null"], description: Owner only; never in public DTOs. }
+        visibility: { type: string, enum: [public, private] }
+    TestimonialObjectResponse:
+      type: object
+      required: [success, data]
+      properties:
+        success: { const: true }
+        data: { $ref: "#/components/schemas/TestimonialDto" }
+    TestimonialArrayResponse:
+      type: object
+      required: [success, data]
+      properties:
+        success: { const: true }
+        data:
+          type: array
+          items: { $ref: "#/components/schemas/TestimonialDto" }
+    TestimonialListResponse:
+      type: object
+      required: [success, data, meta]
+      properties:
+        success: { const: true }
+        data:
+          type: array
+          items: { $ref: "#/components/schemas/TestimonialDto" }
+        meta:
+          type: object
+          required: [page, limit, total, pages]
+          properties:
+            page: { type: integer }
+            limit: { type: integer }
+            total: { type: integer }
+            pages: { type: integer }
+    GuestbookEntryDto:
+      type: object
+      required: [id, name, message]
+      properties:
+        id: { type: string }
+        name: { type: string, description: Escaped text. }
+        website: { type: [string, "null"] }
+        message: { type: string, maxLength: 500, description: Escaped text. }
+        moderationStatus: { type: string, enum: [pending, approved, rejected, hidden] }
+        reportCount: { type: integer }
+        moderatedAt: { type: [string, "null"], format: date-time }
+        createdAt: { type: string, format: date-time }
+    PublicGuestbookEntryDto:
+      type: object
+      required: [id, name, message, createdAt]
+      properties:
+        id: { type: string }
+        name: { type: string, description: Escaped text. }
+        website: { type: [string, "null"] }
+        message: { type: string, maxLength: 500, description: Escaped text. }
+        createdAt: { type: string, format: date-time }
+    GuestbookArrayResponse:
+      type: object
+      required: [success, data, meta]
+      properties:
+        success: { const: true }
+        data:
+          type: array
+          items: { $ref: "#/components/schemas/GuestbookEntryDto" }
+        meta:
+          type: object
+          required: [page, limit, total, pages]
+          properties:
+            page: { type: integer }
+            limit: { type: integer }
+            total: { type: integer }
+            pages: { type: integer }
+    PublicGuestbookArrayResponse:
+      type: object
+      required: [success, data]
+      properties:
+        success: { const: true }
+        data:
+          type: array
+          items: { $ref: "#/components/schemas/PublicGuestbookEntryDto" }
+    GuestbookModerationResultResponse:
+      type: object
+      required: [success, data]
+      properties:
+        success: { const: true }
+        data:
+          type: object
+          required: [id, moderationStatus]
+          properties:
+            id: { type: string }
+            moderationStatus: { type: string, enum: [approved, rejected, hidden] }
+    GuestbookBulkResultResponse:
+      type: object
+      required: [success, data]
+      properties:
+        success: { const: true }
+        data:
+          type: object
+          required: [matched, modified]
+          properties:
+            matched: { type: integer }
+            modified: { type: integer }
+    LearningActivityFields:
+      type: object
+      properties:
+        title:
+          type: string
+          minLength: 1
+          maxLength: 160
+        activityType:
+          type: string
+          enum: [study, course, practice, project, reading, other]
+        startAt:
+          type: string
+          format: date-time
+          description: ISO 8601 instant with explicit UTC offset; persisted in UTC.
+        endAt:
+          type: string
+          format: date-time
+          description: Must be after startAt; all-day events end at the next local midnight.
+        allDay:
+          type: boolean
+          default: false
+        timezone:
+          type: string
+          minLength: 1
+          maxLength: 64
+          description: Valid IANA timezone stored separately from UTC instants.
+        durationMinutes:
+          type: integer
+          minimum: 1
+          maximum: 100800
+        completed:
+          type: boolean
+          default: false
+        privateNotes:
+          type: string
+          maxLength: 10000
+        publicSummary:
+          type: string
+          maxLength: 2000
+        visibility:
+          type: string
+          enum: [public, private]
+          default: private
+        skillId:
+          type: [string, "null"]
+          pattern: "^[a-fA-F0-9]{24}$"
+    LearningActivityInput:
+      allOf:
+        - $ref: "#/components/schemas/LearningActivityFields"
+      required: [title, activityType, startAt, endAt, timezone]
+    LearningActivityUpdate:
+      allOf:
+        - $ref: "#/components/schemas/LearningActivityFields"
+      minProperties: 1
+    LearningMilestoneFields:
+      type: object
+      properties:
+        title:
+          type: string
+          minLength: 1
+          maxLength: 160
+        provider:
+          type: string
+          maxLength: 160
+        status:
+          type: string
+          enum: [planned, in_progress, completed]
+          default: planned
+        startedAt:
+          type: string
+          format: date-time
+        completedAt:
+          type: string
+          format: date-time
+          description: Must not precede startedAt.
+        notes:
+          type: string
+          maxLength: 10000
+        publicSummary:
+          type: string
+          maxLength: 2000
+        relatedSkillIds:
+          type: array
+          maxItems: 50
+          default: []
+          items:
+            type: string
+            pattern: "^[a-fA-F0-9]{24}$"
+        achievementId:
+          type: [string, "null"]
+          pattern: "^[a-fA-F0-9]{24}$"
+        visibility:
+          type: string
+          enum: [public, private]
+          default: private
+    LearningMilestoneInput:
+      allOf:
+        - $ref: "#/components/schemas/LearningMilestoneFields"
+      required: [title]
+    LearningMilestoneUpdate:
+      allOf:
+        - $ref: "#/components/schemas/LearningMilestoneFields"
+      minProperties: 1
+    SkillLearningStatusInput:
+      type: object
+      minProperties: 1
+      properties:
+        status:
+          type: string
+          enum: [learning, practicing, completed, needs_refresh]
+        lastPracticedAt:
+          type: [string, "null"]
+          format: date-time
+        reviewAfterDays:
+          type: [integer, "null"]
+          minimum: 1
+          maximum: 3650
+    LearningActivityOwnerDto:
+      type: object
+      required: [id, title, activityType, startAt, endAt, allDay, timezone, durationMinutes, completed, privateNotes, publicSummary, visibility, skillId, createdAt, updatedAt]
+      properties:
+        id:
+          type: string
+        title:
+          type: string
+        activityType:
+          type: string
+          enum: [study, course, practice, project, reading, other]
+        startAt:
+          type: string
+          format: date-time
+        endAt:
+          type: string
+          format: date-time
+        allDay:
+          type: boolean
+        timezone:
+          type: string
+        durationMinutes:
+          type: integer
+        completed:
+          type: boolean
+        privateNotes:
+          type: [string, "null"]
+        publicSummary:
+          type: [string, "null"]
+        visibility:
+          type: string
+          enum: [public, private]
+        skillId:
+          type: [string, "null"]
+        createdAt:
+          type: string
+          format: date-time
+        updatedAt:
+          type: string
+          format: date-time
+    LearningMilestoneOwnerDto:
+      type: object
+      required: [id, title, provider, status, startedAt, completedAt, notes, publicSummary, relatedSkillIds, achievementId, visibility, createdAt, updatedAt]
+      properties:
+        id:
+          type: string
+        title:
+          type: string
+        provider:
+          type: [string, "null"]
+        status:
+          type: string
+          enum: [planned, in_progress, completed]
+        startedAt:
+          type: [string, "null"]
+          format: date-time
+        completedAt:
+          type: [string, "null"]
+          format: date-time
+        notes:
+          type: [string, "null"]
+        publicSummary:
+          type: [string, "null"]
+        relatedSkillIds:
+          type: array
+          items:
+            type: string
+        achievementId:
+          type: [string, "null"]
+        visibility:
+          type: string
+          enum: [public, private]
+        createdAt:
+          type: string
+          format: date-time
+        updatedAt:
+          type: string
+          format: date-time
+    LearningCalendarActivityEvent:
+      allOf:
+        - $ref: "#/components/schemas/LearningActivityOwnerDto"
+        - type: object
+          properties:
+            type:
+              const: activity
+    LearningCalendarMilestoneEvent:
+      allOf:
+        - $ref: "#/components/schemas/LearningMilestoneOwnerDto"
+        - type: object
+          properties:
+            type:
+              const: milestone
+    LearningCalendarResponse:
+      type: object
+      required: [success, data]
+      properties:
+        success:
+          const: true
+        data:
+          type: object
+          required: [month, timezone, days]
+          properties:
+            month:
+              type: string
+              pattern: "^\\d{4}-(0[1-9]|1[0-2])$"
+            timezone:
+              type: string
+            days:
+              type: array
+              items:
+                type: object
+                required: [date, events]
+                properties:
+                  date:
+                    type: string
+                    format: date
+                  events:
+                    type: array
+                    items:
+                      oneOf:
+                        - $ref: "#/components/schemas/LearningCalendarActivityEvent"
+                        - $ref: "#/components/schemas/LearningCalendarMilestoneEvent"
+    LearningPublicActivity:
+      type: object
+      required: [type, title, activityType, startAt, endAt, allDay, timezone, durationMinutes, completed, publicSummary]
+      properties:
+        type:
+          const: activity
+        title:
+          type: string
+        activityType:
+          type: string
+          enum: [study, course, practice, project, reading, other]
+        startAt:
+          type: string
+          format: date-time
+        endAt:
+          type: string
+          format: date-time
+        allDay:
+          type: boolean
+        timezone:
+          type: string
+        durationMinutes:
+          type: integer
+        completed:
+          type: boolean
+        publicSummary:
+          type: [string, "null"]
+    LearningPublicMilestone:
+      type: object
+      required: [type, title, provider, status, startedAt, completedAt, publicSummary]
+      properties:
+        type:
+          const: milestone
+        title:
+          type: string
+        provider:
+          type: [string, "null"]
+        status:
+          type: string
+          enum: [planned, in_progress, completed]
+        startedAt:
+          type: [string, "null"]
+          format: date-time
+        completedAt:
+          type: [string, "null"]
+          format: date-time
+        publicSummary:
+          type: [string, "null"]
+    LearningPublicResponse:
+      type: object
+      required: [success, data]
+      properties:
+        success:
+          const: true
+        data:
+          type: object
+          required: [milestones, activities]
+          properties:
+            milestones:
+              type: array
+              items:
+                $ref: "#/components/schemas/LearningPublicMilestone"
+            activities:
+              type: array
+              items:
+                $ref: "#/components/schemas/LearningPublicActivity"
+    LearningPublicMilestonesResponse:
+      type: object
+      required: [success, data]
+      properties:
+        success: { const: true }
+        data:
+          type: array
+          items: { $ref: "#/components/schemas/LearningPublicMilestone" }
+    LearningTimezoneUpdate:
+      type: object
+      required: [timezone]
+      additionalProperties: false
+      properties:
+        timezone:
+          type: string
+          minLength: 1
+          maxLength: 64
+          description: Must be recognized as an IANA timezone by the server runtime.
+          example: Asia/Kolkata
+    LearningTimezoneResponse:
+      type: object
+      required: [success, data]
+      properties:
+        success: { const: true }
+        data:
+          type: object
+          required: [timezone]
+          properties:
+            timezone: { type: string, example: Asia/Kolkata }
+            updatedAt: { type: string, format: date-time }
+    PassportSectionVisibility:
+      type: object
+      additionalProperties: false
+      required: [profile, certificates, skills, techStack, projects, learning, codingProfiles, github]
+      properties:
+        profile:
+          type: boolean
+          default: false
+        certificates:
+          type: boolean
+          default: false
+        skills:
+          type: boolean
+          default: false
+        techStack:
+          type: boolean
+          default: false
+        projects:
+          type: boolean
+          default: false
+        learning:
+          type: boolean
+          default: false
+        codingProfiles:
+          type: boolean
+          default: false
+        github:
+          type: boolean
+          default: false
+    PassportInput:
+      type: object
+      additionalProperties: false
+      required: [visibility, sectionVisibility]
+      properties:
+        visibility:
+          type: string
+          enum: [public, unlisted, private]
+        sectionVisibility:
+          $ref: "#/components/schemas/PassportSectionVisibility"
+    PassportOwnerDto:
+      type: object
+      required: [publicId, passportUrl, visibility, sectionVisibility, disabledAt, issuedAt, createdAt, updatedAt]
+      properties:
+        publicId:
+          type: string
+          minLength: 24
+          maxLength: 64
+          pattern: "^[A-Za-z0-9_-]+$"
+        passportUrl:
+          type: string
+          format: uri
+        visibility:
+          type: string
+          enum: [public, unlisted, private]
+        sectionVisibility:
+          $ref: "#/components/schemas/PassportSectionVisibility"
+        disabledAt:
+          type: [string, "null"]
+          format: date-time
+        issuedAt:
+          type: string
+          format: date-time
+        createdAt:
+          type: string
+          format: date-time
+        updatedAt:
+          type: string
+          format: date-time
+    PassportObjectResponse:
+      type: object
+      required: [success, data]
+      properties:
+        success:
+          const: true
+        data:
+          $ref: "#/components/schemas/PassportOwnerDto"
+    CredentialFields:
+      type: object
+      additionalProperties: false
+      properties:
+        achievementId:
+          type: [string, "null"]
+          pattern: "^[a-fA-F0-9]{24}$"
+        title:
+          type: string
+          minLength: 1
+          maxLength: 160
+        issuer:
+          type: string
+          minLength: 1
+          maxLength: 160
+        credentialId:
+          type: string
+          maxLength: 160
+        verificationUrl:
+          type: [string, "null"]
+          format: uri
+          maxLength: 2048
+          description: HTTP or HTTPS only. A URL alone never means issuer_verified.
+        issuedAt:
+          type: [string, "null"]
+          format: date-time
+        expiresAt:
+          type: [string, "null"]
+          format: date-time
+          description: Must not precede issuedAt.
+        verificationStatus:
+          type: string
+          enum: [link_provided, owner_entered, unverified]
+          description: Owner-set values only; privileged and derived statuses are server-controlled.
+        evidenceNote:
+          type: string
+          maxLength: 4000
+    CredentialInput:
+      allOf:
+        - $ref: "#/components/schemas/CredentialFields"
+      required: [title, issuer]
+    CredentialUpdate:
+      allOf:
+        - $ref: "#/components/schemas/CredentialFields"
+      minProperties: 1
+    CredentialVerifyInput:
+      type: object
+      additionalProperties: false
+      required: [verificationSource, evidenceNote]
+      properties:
+        verificationSource:
+          type: string
+          minLength: 1
+          maxLength: 160
+        evidenceNote:
+          type: string
+          minLength: 1
+          maxLength: 4000
+    CredentialOwnerDto:
+      type: object
+      required: [id, publicId, achievementId, title, issuer, credentialId, verificationUrl, issuedAt, expiresAt, revokedAt, verificationStatus, verifiedAt, verificationSource, evidenceNote, createdAt, updatedAt]
+      properties:
+        id:
+          type: string
+          pattern: "^[a-fA-F0-9]{24}$"
+        publicId:
+          type: string
+          minLength: 24
+          maxLength: 64
+          pattern: "^[A-Za-z0-9_-]+$"
+        achievementId:
+          type: [string, "null"]
+        title:
+          type: string
+        issuer:
+          type: string
+        credentialId:
+          type: [string, "null"]
+        verificationUrl:
+          type: [string, "null"]
+          format: uri
+        issuedAt:
+          type: [string, "null"]
+          format: date-time
+        expiresAt:
+          type: [string, "null"]
+          format: date-time
+        revokedAt:
+          type: [string, "null"]
+          format: date-time
+        verificationStatus:
+          type: string
+          enum: [issuer_verified, link_provided, owner_entered, unverified, expired, revoked]
+        verifiedAt:
+          type: [string, "null"]
+          format: date-time
+        verificationSource:
+          type: [string, "null"]
+        evidenceNote:
+          type: [string, "null"]
+        createdAt:
+          type: string
+          format: date-time
+        updatedAt:
+          type: string
+          format: date-time
+    CredentialObjectResponse:
+      type: object
+      required: [success, data]
+      properties:
+        success:
+          const: true
+        data:
+          $ref: "#/components/schemas/CredentialOwnerDto"
+    CredentialArrayResponse:
+      type: object
+      required: [success, data]
+      properties:
+        success:
+          const: true
+        data:
+          type: array
+          items:
+            $ref: "#/components/schemas/CredentialOwnerDto"
+    PublicCredentialDto:
+      type: object
+      required: [title, issuer, credentialId, verificationUrl, issuedAt, expiresAt, verificationStatus, verifiedAt]
+      properties:
+        title:
+          type: string
+        issuer:
+          type: string
+        credentialId:
+          type: [string, "null"]
+        verificationUrl:
+          type: [string, "null"]
+          format: uri
+        issuedAt:
+          type: [string, "null"]
+          format: date-time
+        expiresAt:
+          type: [string, "null"]
+          format: date-time
+        verificationStatus:
+          type: string
+          enum: [issuer_verified, link_provided, owner_entered, unverified, expired, revoked]
+        verifiedAt:
+          type: [string, "null"]
+          format: date-time
+    PublicCredentialResponse:
+      type: object
+      required: [success, data]
+      properties:
+        success:
+          const: true
+        data:
+          $ref: "#/components/schemas/PublicCredentialDto"
+    PublicPassportResponse:
+      type: object
+      required: [success, data]
+      properties:
+        success:
+          const: true
+        data:
+          type: object
+          required: [publicId, issuedAt, sections]
+          properties:
+            publicId:
+              type: string
+              minLength: 24
+              maxLength: 64
+              pattern: "^[A-Za-z0-9_-]+$"
+            issuedAt:
+              type: string
+              format: date-time
+            sections:
+              type: object
+              description: Only sectionVisibility keys enabled by the owner are present.
+              additionalProperties: false
+              properties:
+                profile:
+                  type: object
+                  properties:
+                    fullName:
+                      type: string
+                    headline:
+                      type: [string, "null"]
+                    bio:
+                      type: [string, "null"]
+                    location:
+                      type: [string, "null"]
+                      description: Null unless the profile owner enabled publicFields.location.
+                    defaultLocale:
+                      type: string
+                certificates:
+                  type: array
+                  items:
+                    type: object
+                    additionalProperties: true
+                skills:
+                  type: array
+                  items:
+                    type: object
+                    additionalProperties: true
+                techStack:
+                  type: array
+                  items:
+                    type: string
+                projects:
+                  type: array
+                  items:
+                    type: object
+                    additionalProperties: true
+                learning:
+                  type: object
+                  required: [milestones, activities]
+                  properties:
+                    milestones:
+                      type: array
+                      items:
+                        $ref: "#/components/schemas/LearningPublicMilestone"
+                    activities:
+                      type: array
+                      items:
+                        $ref: "#/components/schemas/LearningPublicActivity"
+                codingProfiles:
+                  type: array
+                  items:
+                    type: object
+                    additionalProperties: true
+                github:
+                  type: object
+                  required: [profile, contributions]
+                  properties:
+                    profile:
+                      type: [object, "null"]
+                      additionalProperties: true
+                    contributions:
+                      type: array
+                      items:
+                        type: object
+                        additionalProperties: true
     ContactMessageInput:
       type: object
       required: [name, email, subject, message]
@@ -2274,3 +4769,53 @@ components:
           type: array
           items:
             type: string
+    RecruiterProfileInput:
+      type: object
+      additionalProperties: false
+      properties:
+        summary: { type: string, maxLength: 2000 }
+        targetRoles: { type: array, items: { type: string, maxLength: 100 } }
+        workPreferences:
+          type: object
+          properties:
+            workModes: { type: array, items: { type: string, enum: [remote, hybrid, onsite] } }
+            employmentTypes: { type: array, items: { type: string } }
+            relocation: { type: boolean }
+            noticePeriod: { type: string }
+        availability: { type: string, enum: [open, passive, not_looking] }
+        selectedProjectIds: { type: array, items: { type: string, pattern: '^[a-fA-F0-9]{24}$' } }
+        selectedSkillIds: { type: array, items: { type: string, pattern: '^[a-fA-F0-9]{24}$' } }
+        selectedAchievementIds: { type: array, items: { type: string, pattern: '^[a-fA-F0-9]{24}$' } }
+        selectedCareerEntryIds: { type: array, items: { type: string, pattern: '^[a-fA-F0-9]{24}$' } }
+        allowedResumeIds: { type: array, items: { type: string, pattern: '^[a-fA-F0-9]{24}$' } }
+        contactPhone: { type: string, maxLength: 40 }
+        contactActions:
+          type: object
+          properties:
+            email: { type: boolean }
+            linkedinUrl: { type: boolean }
+            phone: { type: boolean }
+        visibility: { type: string, enum: [public, unlisted, private] }
+    CareerAssessmentInput:
+      type: object
+      required: [targetRole, answers]
+      additionalProperties: false
+      properties:
+        targetRole: { type: string, enum: [frontend, backend, fullstack, custom] }
+        answers:
+          type: array
+          items:
+            type: object
+            required: [criterionId, level]
+            additionalProperties: false
+            properties:
+              criterionId: { type: string }
+              level: { type: integer, minimum: 0, maximum: 3 }
+              evidenceRefs: { type: array, items: { type: string, maxLength: 200 } }
+    RecommendationUpdate:
+      type: object
+      required: [status]
+      additionalProperties: false
+      properties:
+        status: { type: string, enum: [dismissed, snoozed, completed] }
+        snoozedUntil: { type: string, format: date-time, description: Required as a future date when status is snoozed. }

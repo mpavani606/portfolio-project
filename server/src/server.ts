@@ -5,6 +5,8 @@ import app from "./app.js";
 import { connectDatabase, disconnectDatabase } from "./config/database.js";
 import { env } from "./config/env.js";
 import { logger } from "./utils/logger.js";
+import cron from "node-cron";
+import { publishDueArticles } from "./modules/content-cms.js";
 
 function listen(): Promise<Server> {
   return new Promise((resolveListen, rejectListen) => {
@@ -31,6 +33,11 @@ function closeServer(server: Server): Promise<void> {
 
 export async function startServer(): Promise<Server> {
   await connectDatabase();
+  const articleScheduler = cron.schedule("* * * * *", () => {
+    void publishDueArticles().catch((error: unknown) => {
+      logger.error({ err: error }, "Scheduled article publishing failed");
+    });
+  });
   const server = await listen();
   logger.info({ port: env.PORT }, "HTTP server listening");
 
@@ -41,6 +48,7 @@ export async function startServer(): Promise<Server> {
     }
     shuttingDown = true;
     logger.info({ signal }, "Graceful shutdown started");
+    articleScheduler.stop();
     void closeServer(server)
       .finally(disconnectDatabase)
       .then(() => {

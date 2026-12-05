@@ -58,6 +58,8 @@ export interface Skill extends TenantPortfolioRecord {
   status: SkillStatus;
   progressSelfReported: number;
   evidenceProjectIds: Types.ObjectId[];
+  lastPracticedAt?: Date;
+  reviewAfterDays?: number | null;
 }
 
 export interface Achievement extends TenantPortfolioRecord {
@@ -89,6 +91,7 @@ export interface Goal extends TenantPortfolioRecord {
   status: GoalStatus;
   description?: string;
   relatedTechnologies: string[];
+  progressNotes: string[];
 }
 
 export interface ContactMessage extends TenantPortfolioRecord {
@@ -210,6 +213,8 @@ const skillSchema = new Schema<Skill>(
     },
     progressSelfReported: { type: Number, min: 0, max: 100, default: 0, required: true },
     evidenceProjectIds: { type: [{ type: Schema.Types.ObjectId, ref: "Project" }], default: [] },
+    lastPracticedAt: { type: Date },
+    reviewAfterDays: { type: Number, min: 1, max: 3650, default: null },
   },
   { timestamps: true },
 );
@@ -272,6 +277,7 @@ const goalSchema = new Schema<Goal>(
     },
     description: { type: String, maxlength: 10_000 },
     relatedTechnologies: { type: [String], default: [] },
+    progressNotes: { type: [{ type: String, trim: true, maxlength: 2000 }], default: [] },
   },
   { timestamps: true },
 );

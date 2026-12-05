@@ -16,6 +16,7 @@ import authRouter from "./routes/auth.routes.js";
 import onboardingRouter from "./routes/onboarding.routes.js";
 import ownerRouter from "./routes/owner.routes.js";
 import publicRouter from "./routes/public.routes.js";
+import adminCredentialsRouter from "./routes/admin-credentials.routes.js";
 
 const app = express();
 
@@ -56,6 +57,7 @@ app.use("/api/auth", authRouter);
 app.use("/api/onboarding", onboardingRouter);
 app.use("/api/owner", ownerRouter);
 app.use("/api/public", publicRouter);
+app.use("/api/admin", adminCredentialsRouter);
 
 app.use(notFoundHandler);
 app.use(errorHandler);

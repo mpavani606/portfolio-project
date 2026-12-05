@@ -93,6 +93,8 @@ const skillFields = {
   status: z.enum(["learning", "practicing", "completed", "needs_refresh"]).default("learning"),
   progressSelfReported: z.number().int().min(0).max(100).default(0),
   evidenceProjectIds: z.array(objectIdSchema).max(50).default([]),
+  lastPracticedAt: dateSchema.optional(),
+  reviewAfterDays: z.number().int().min(1).max(3650).nullable().optional(),
 };
 export const skillInputSchema = z.object(skillFields);
 export const skillUpdateSchema = nonEmptyUpdate(z.object({
@@ -157,12 +159,14 @@ const goalFields = {
   status: z.enum(["not_started", "in_progress", "completed", "on_hold"]).default("not_started"),
   description: z.string().max(10_000).optional(),
   relatedTechnologies: z.array(z.string().trim().min(1).max(50)).max(30).default([]),
+  progressNotes: z.array(z.string().trim().min(1).max(2000)).max(100).default([]),
 };
 export const goalInputSchema = z.object(goalFields);
 export const goalUpdateSchema = nonEmptyUpdate(z.object({
   ...goalFields,
   status: z.enum(["not_started", "in_progress", "completed", "on_hold"]),
   relatedTechnologies: z.array(z.string().trim().min(1).max(50)).max(30),
+  progressNotes: z.array(z.string().trim().min(1).max(2000)).max(100),
 }));
 
 export const resourceIdParamsSchema = z.object({ id: objectIdSchema });

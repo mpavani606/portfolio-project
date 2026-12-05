@@ -68,7 +68,7 @@ function uniqueEmail(): string {
 }
 
 beforeAll(async () => {
-  await mongoose.connect(env.MONGODB_URI, { dbName: `qm-portfolio-test-${process.pid}` });
+  await mongoose.connect(env.MONGODB_URI, { dbName: `qm-portfolio-test-${process.pid}-${randomUUID().replace(/-/g, "")}` });
   await Promise.all([
     UserModel.init(),
     TenantModel.init(),

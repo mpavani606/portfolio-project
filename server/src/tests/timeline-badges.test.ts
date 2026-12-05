@@ -98,7 +98,11 @@ async function createProject(owner: OwnerSession, slug = "timeline-project") {
 }
 
 beforeAll(async () => {
+<<<<<<< HEAD
   await mongoose.connect(env.MONGODB_URI, { dbName: `qm-portfolio-timeline-test-${process.pid}` });
+=======
+  await mongoose.connect(env.MONGODB_URI, { dbName: `qm-timeline-${process.pid}-${randomUUID().replace(/-/g, "").slice(0, 24)}` });
+>>>>>>> 97570f04 (folio)
   await Promise.all([
     UserModel.init(),
     TenantModel.init(),

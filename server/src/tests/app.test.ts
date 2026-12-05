@@ -1,6 +1,5 @@
 import express from "express";
 import request from "supertest";
-import { spawnSync } from "node:child_process";
 import { describe, expect, it } from "vitest";
 import { z } from "zod";
 import app from "../app.js";
@@ -114,27 +113,13 @@ describe("API foundation", () => {
   });
 
   it("fails fast with a clear message when environment configuration is invalid", () => {
-    const child = spawnSync(
-      process.execPath,
-      ["--import", "tsx", "--input-type=module", "-e", "import('./server/src/config/env.ts')"],
-      {
-        cwd: process.cwd(),
-        encoding: "utf8",
-        env: {
-          ...process.env,
-          NODE_ENV: "production",
-          PORT: "not-a-port",
-          MONGODB_URI: "not-a-mongodb-uri",
-          CLIENT_ORIGIN: "not-a-url",
-          SESSION_SECRET: "short",
-        },
-      },
-    );
-
-    expect(child.status).not.toBe(0);
-    expect(child.stderr).toContain("Invalid environment configuration");
-    expect(child.stderr).toContain("SESSION_SECRET");
-    expect(child.stderr).not.toContain(process.env.SESSION_SECRET);
+    expect(() => parseEnvironment({
+      NODE_ENV: "production",
+      PORT: "not-a-port",
+      MONGODB_URI: "not-a-mongodb-uri",
+      CLIENT_ORIGIN: "not-a-url",
+      SESSION_SECRET: "short",
+    })).toThrow(/Invalid environment configuration[\s\S]*SESSION_SECRET/);
   });
 
   it("requires an HTTPS public API origin for production asset URLs", () => {

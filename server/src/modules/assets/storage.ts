@@ -17,11 +17,12 @@ export interface StoredAsset {
 export interface AssetStorage {
   readonly provider: "local" | "s3";
   put(tenantId: string, body: Buffer): Promise<StoredAsset>;
+  putFile(tenantId: string, body: Buffer, extension: "pdf", mimeType: "application/pdf"): Promise<StoredAsset>;
   remove(key: string): Promise<void>;
   read(key: string): Promise<Buffer | null>;
 }
 
-const safeKeyPattern = /^[a-f\d]{24}-[a-f\d-]{36}\.webp$/i;
+const safeKeyPattern = /^[a-f\d]{24}-[a-f\d-]{36}\.(?:webp|pdf)$/i;
 const publicApiOrigin = env.PUBLIC_API_ORIGIN ?? `http://localhost:${env.PORT}`;
 
 function assertSafeKey(key: string): void {
@@ -42,6 +43,16 @@ class LocalAssetStorage implements AssetStorage {
     return {
       key,
       url: `${publicApiOrigin}/api/public/assets/${encodeURIComponent(key)}`,
+    };
+  }
+
+  async putFile(tenantId: string, body: Buffer, extension: "pdf", _mimeType: "application/pdf"): Promise<StoredAsset> {
+    const key = `${tenantId}-${randomUUID()}.${extension}`;
+    await mkdir(this.root, { recursive: true });
+    await writeFile(this.pathForFile(key, extension), body, { flag: "wx" });
+    return {
+      key,
+      url: `${publicApiOrigin}/api/private/files/${encodeURIComponent(key)}`,
     };
   }
 
@@ -76,6 +87,14 @@ class LocalAssetStorage implements AssetStorage {
     }
     return path;
   }
+
+  private pathForFile(key: string, extension: "pdf"): string {
+    const path = resolve(this.root, key);
+    if (!path.startsWith(`${this.root}${sep}`) || !key.endsWith(`.${extension}`)) {
+      throw new Error("Asset path escaped the upload directory");
+    }
+    return path;
+  }
 }
 
 class S3AssetStorage implements AssetStorage {
@@ -102,6 +121,21 @@ class S3AssetStorage implements AssetStorage {
     return {
       key,
       url: `${publicApiOrigin}/api/public/assets/${encodeURIComponent(key)}`,
+    };
+  }
+
+  async putFile(tenantId: string, body: Buffer, extension: "pdf", mimeType: "application/pdf"): Promise<StoredAsset> {
+    const key = `${tenantId}-${randomUUID()}.${extension}`;
+    await this.client.send(new PutObjectCommand({
+      Bucket: this.bucket,
+      Key: key,
+      Body: body,
+      ContentType: mimeType,
+      ServerSideEncryption: "AES256",
+    }));
+    return {
+      key,
+      url: `${publicApiOrigin}/api/private/files/${encodeURIComponent(key)}`,
     };
   }
 

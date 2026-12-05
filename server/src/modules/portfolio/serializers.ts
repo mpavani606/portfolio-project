@@ -9,6 +9,14 @@ import type {
   SkillDocument,
 } from "../../models/portfolio.js";
 import type {
+<<<<<<< HEAD
+=======
+  CodingProfileDocument,
+  ContributionRecordDocument,
+} from "../../models/coding-profiles.js";
+import { codingProfileStatsSchema } from "../../../../shared/coding-profiles.js";
+import type {
+>>>>>>> 97570f04 (folio)
   BadgeDefinitionDocument,
   ProjectMilestoneDocument,
   ProjectReleaseDocument,
@@ -62,6 +70,8 @@ export function skillOwnerDto(skill: SkillDocument) {
     status: skill.status,
     progressSelfReported: skill.progressSelfReported,
     evidenceProjectIds: skill.evidenceProjectIds.map((id) => id.toString()),
+    lastPracticedAt: skill.lastPracticedAt?.toISOString() ?? null,
+    reviewAfterDays: skill.reviewAfterDays ?? null,
     publishState: skill.publishState,
     createdAt: skill.createdAt.toISOString(),
     updatedAt: skill.updatedAt.toISOString(),
@@ -111,6 +121,7 @@ export function goalOwnerDto(goal: GoalDocument) {
     status: goal.status,
     description: goal.description ?? null,
     relatedTechnologies: [...goal.relatedTechnologies],
+    progressNotes: [...goal.progressNotes],
     publishState: goal.publishState,
     createdAt: goal.createdAt.toISOString(),
     updatedAt: goal.updatedAt.toISOString(),
@@ -341,3 +352,72 @@ export function userBadgePublicDto(
     verificationStatus: badge.verificationStatus,
   };
 }
+<<<<<<< HEAD
+=======
+
+export function codingProfileOwnerDto(profile: CodingProfileDocument) {
+  const parsedStats = codingProfileStatsSchema.safeParse(profile.publicStats);
+  return {
+    id: profile._id.toString(),
+    provider: profile.provider,
+    username: profile.username,
+    profileUrl: profile.profileUrl,
+    publicStats: parsedStats.success ? parsedStats.data : {},
+    statsSource: profile.statsSource,
+    lastSyncedAt: profile.lastSyncedAt?.toISOString() ?? null,
+    syncStatus: profile.syncStatus,
+    visibility: profile.visibility,
+    createdAt: profile.createdAt.toISOString(),
+    updatedAt: profile.updatedAt.toISOString(),
+  };
+}
+
+export function codingProfilePublicDto(
+  profile: CodingProfileDocument,
+  publicStats: Record<string, unknown> = profile.publicStats,
+) {
+  const parsedStats = codingProfileStatsSchema.safeParse(publicStats);
+  return {
+    provider: profile.provider,
+    username: profile.username,
+    profileUrl: profile.profileUrl,
+    publicStats: parsedStats.success ? parsedStats.data : {},
+    statsSource: profile.statsSource,
+    statsLabel: profile.statsSource === "manual" ? "Manually entered, not verified" : null,
+    lastSyncedAt: profile.lastSyncedAt?.toISOString() ?? null,
+    syncStatus: profile.syncStatus,
+  };
+}
+
+export function contributionOwnerDto(record: ContributionRecordDocument) {
+  return {
+    id: record._id.toString(),
+    provider: record.provider,
+    repository: record.repository,
+    contributionType: record.contributionType,
+    title: record.title,
+    url: record.url,
+    role: record.role ?? null,
+    occurredAt: record.occurredAt.toISOString(),
+    sourceAttribution: record.sourceAttribution,
+    sourceVerified: record.sourceVerified,
+    visibility: record.visibility,
+    createdAt: record.createdAt.toISOString(),
+    updatedAt: record.updatedAt.toISOString(),
+  };
+}
+
+export function contributionPublicDto(record: ContributionRecordDocument) {
+  return {
+    provider: record.provider,
+    repository: record.repository,
+    contributionType: record.contributionType,
+    title: record.title,
+    url: record.url,
+    role: record.role ?? null,
+    occurredAt: record.occurredAt.toISOString(),
+    sourceAttribution: record.sourceAttribution,
+    sourceVerified: record.sourceVerified,
+  };
+}
+>>>>>>> 97570f04 (folio)

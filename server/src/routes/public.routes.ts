@@ -46,9 +46,19 @@ import {
 import { assetStorage } from "../modules/assets/storage.js";
 import { ApiError } from "../utils/api-error.js";
 import { env } from "../config/env.js";
+import publicCodingProfilesRouter from "./public-coding-profiles.routes.js";
+import publicLearningRouter from "./public-learning.routes.js";
+import publicContentCmsRouter from "./public-content-cms.routes.js";
+import publicPassportsRouter from "./public-passports.routes.js";
+import publicRecruiterRouter from "./public-recruiter.routes.js";
 import { ok } from "../utils/response.js";
 
 const router = Router();
+router.use(publicCodingProfilesRouter);
+router.use(publicLearningRouter);
+router.use(publicContentCmsRouter);
+router.use(publicPassportsRouter);
+router.use(publicRecruiterRouter);
 
 async function findPublishedPortfolio(slug: string) {
   const tenant = await TenantModel.findOne({ slug, status: "active" }).select("_id");
